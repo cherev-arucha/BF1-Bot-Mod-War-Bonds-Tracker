@@ -1,0 +1,12 @@
+# Python caches
+__pycache__/
+*.pyc
+
+# Release builds (rebuild with: python tools/make_release.py)
+dist/
+
+# This machine's state: purchases, remembered game folder, temporary save files
+data/purchases.json
+data/settings.json
+data/.purchases-*.tmp
+data/*.tmp

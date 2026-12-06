@@ -1,0 +1,4 @@
+# Only needed for the disassembly research scripts (memdisasm.py, disasm.py).
+# The app itself uses the Python standard library only.
+capstone==5.0.7
+pefile==2024.8.26

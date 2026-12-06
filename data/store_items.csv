@@ -1,0 +1,148 @@
+index,guid,internal_name,display_name,name_source,class,slot,price,class_rank,owned_by_game
+460,6dfd1536-bbbb-4528-917a-7e2821fb4b6b,U_ATMine,Anti-Tank Mine,menu catalogue,assault,gadget,60,0,0
+461,f9a8c36f-f5b6-4946-b3b9-f5923564cd51,U_ImpactGrenade,Impact Grenade,menu catalogue,any,grenade,60,0,0
+462,8219207a-41e6-4ed2-a3e8-9690752ec40c,U_Incendiary,Incendiary Grenade,menu catalogue,any,grenade,60,0,0
+463,67b5683d-d897-4881-bb86-dacb9947264e,U_MiniGrenade,Mini Grenade,menu catalogue,any,grenade,60,0,0
+464,d4a99456-2aba-4376-9870-200fd24c5d45,U_Grenade_AT,Light Anti-Tank Grenade,menu catalogue,any,grenade,60,0,0
+466,165ed044-c2c5-43a1-be04-8618fa5072d4,U_RifleGL_HE,Rifle Grenade – HE,menu catalogue,medic,gadget,60,0,0
+467,03fdf635-8e98-4f74-a176-db4960304df5,U_RifleGL_Smoke,Rifle Grenade – SMK,menu catalogue,medic,gadget,60,0,0
+468,9aa7f012-93cb-4ca2-9b5f-3ddefb7050bd,U_Hatchet,Hatchet,menu catalogue,scout,melee,150,2,0
+469,e6f76148-ebf4-4f1a-9ac0-a96da81bd948,U_KnifeTrench,Trench Knife,menu catalogue,medic,melee,150,1,0
+470,f1a70e1e-8a1a-406f-b9ec-da388a690513,U_Pickaxe,Pickaxe,menu catalogue,medic,melee,150,2,0
+471,f56f6ebf-b486-47e8-b31c-7ec694e51498,U_SpikedClub,Spiked Club,menu catalogue,assault,melee,150,2,0
+472,bcc17d36-9b5e-48e7-bcd0-2c390d0aa5e0,U_TrenchMace,Trench Mace,menu catalogue,support,melee,150,2,0
+473,adad5f72-bd74-46ef-ab42-99f95d88df8e,U_FlareGun_Flash,Flare Gun – Flash,menu catalogue,scout,gadget,60,0,0
+475,95a5e9d8-e949-46c2-b5ca-36b3ca4c2e9d,U_LimpetMine,Limpet Charge,menu catalogue,support,gadget,60,0,0
+478,8bd0fabd-dcce-4031-8156-b77866fce1a0,U_Mortar_HE,Mortar – HE,"game text, id by pattern",support,gadget,60,0,0
+479,9cf9ea1c-39a1-4365-85a1-3645b9621901,U_TripWireBurn,Tripwire Bomb – INC,menu catalogue,scout,gadget,60,0,0
+480,033299d1-a8e6-4a5a-8932-6f2091745a9d,U_TripWireGas,Tripwire Bomb – GAS,menu catalogue,scout,gadget,60,0,0
+481,5f9ee054-b187-4e5f-8c17-20414dd936f8,U_FRA_FT_Package_20mm,Light Flanker Tank,"game text, id by pattern",tanker,vehicle,250,0,0
+482,0209f742-63e4-44eb-8d59-2f32376a5a18,U_FRA_FT_Package_75mm,Light Howitzer Tank,"game text, id by pattern",tanker,vehicle,250,0,0
+483,95322eba-2947-4549-9fd7-190c8a73acf1,U_GBR_MarkV_Package_AntiTank,Tank Hunter Landship,"game text, id by pattern",tanker,vehicle,250,0,0
+484,b700869d-eafd-490f-b830-8a918b8c9f50,U_GBR_MarkV_Package_SquadSupport,Squad Support Landship,"game text, id by pattern",tanker,vehicle,250,0,0
+485,d2607a39-24ca-4f63-82cc-2f74a143019f,U_GBR_PierceArrow_Package_AntiAircraft,Armored Anti-Aircraft Truck,"game text, id by pattern",tanker,vehicle,250,0,0
+486,1a772c92-f4fd-4b96-9ea5-d24bfcefaace,U_GBR_PierceArrow_Package_Mortar,Armored Mortar Truck,"game text, id by pattern",tanker,vehicle,250,0,0
+487,a1c403c0-b629-4aaf-8368-a7d48de01cee,U_GER_A7V_Package_Breakthrough,Heavy Breakthrough Tank,"game text, id by pattern",tanker,vehicle,250,0,0
+488,0805949b-787a-444c-9686-40ae498ade02,U_GER_A7V_Package_Flamethrower,Heavy Flamethrower Tank,"game text, id by pattern",tanker,vehicle,250,0,0
+489,77deed01-0f85-40ab-9fab-a9f4c986e143,U_2Seater_Package_AirshipBuster,Airship Buster Attack Plane,"game text, id by pattern",pilot,vehicle,250,0,0
+490,78b907fe-4ab9-4ea3-ba0b-db4550b10a79,U_2Seater_Package_TankHunter,Tank Hunter Attack Plane,"game text, id by pattern",pilot,vehicle,250,0,0
+491,fef203cb-39d0-42da-9bdf-d9860afdcbfa,U_Bomber_Package_Firestorm,Firestorm Bomber,"game text, id by pattern",pilot,vehicle,250,0,0
+492,911ea1a1-d98f-4a49-9d59-037e2815ba12,U_Bomber_Package_Torpedo,Torpedo Bomber,"game text, id by pattern",pilot,vehicle,250,0,0
+493,551169b3-86fe-43e1-b6d1-803538144c85,U_Scout_Package_BomberKiller,Bomber Killer,"game text, id by pattern",pilot,vehicle,250,0,0
+494,80898555-0015-4f22-b8c4-2455ec013318,U_Scout_Package_TrenchFighter,Trench Fighter,"game text, id by pattern",pilot,vehicle,250,0,0
+495,64be05d1-ce33-4de5-9458-ab083c776635,U_Bergmann1915MG,MG15 n.A. Low Weight,menu catalogue,support,primary,200,1,0
+496,ffd12d82-9187-4f1a-823f-0f61e766ec98,U_Bergmann1915MG_Wep_Stability,MG15 n.A. Storm,menu catalogue,support,primary,200,2,0
+497,2f0b54cd-ca30-4e9c-9384-5e967c478845,U_Bergmann1915MG_Wep_Suppression,MG15 n.A. Suppressive,menu catalogue,support,primary,200,3,0
+498,94286083-be6a-46c0-afaf-011635458aaa,U_HotchkissM1909_Wep_Bipod,M1909 Benét–Mercié Telescopic,menu catalogue,support,primary,200,1,0
+499,02721f8c-6901-4389-b56a-89c3ac93c889,U_HotchkissM1909_Wep_Range,M1909 Benét–Mercié Optical,menu catalogue,support,primary,200,3,0
+500,465a4240-78ea-4648-868f-40ea06d5dc06,U_HotchkissM1909_Wep_Stability,M1909 Benét–Mercié Storm,menu catalogue,support,primary,200,0,0
+501,cce43311-3362-4d84-91d0-6a3d83b9ba17,U_LewisMG_Wep_Range,Lewis Gun Optical,menu catalogue,support,primary,200,3,0
+502,b524273c-77fd-433e-8a40-270c00a4ae67,U_LewisMG_Wep_Suppression,Lewis Gun Suppressive,menu catalogue,support,primary,200,0,0
+503,e2812647-a994-413b-b24f-24caf2578551,U_MadsenMG,Madsen MG Low Weight,menu catalogue,support,primary,200,0,0
+504,6e9863f2-2a32-4a0a-8f6c-bbc668044b15,U_MadsenMG_Wep_Stability,Madsen MG Storm,menu catalogue,support,primary,200,1,0
+505,75dec4e1-9a85-43a3-bbde-9908f7a65d23,U_MadsenMG_Wep_Trench,Madsen MG Trench,menu catalogue,support,primary,200,2,0
+506,2439b810-3acd-4069-b1e9-0cdc2ce51985,U_BerettaM1918,Automatico M1918 Factory,menu catalogue,assault,primary,200,0,0
+507,29539d1a-a492-4398-babf-6bc8dbd4beca,U_BerettaM1918_Wep_Stability,Automatico M1918 Storm,menu catalogue,assault,primary,200,3,0
+508,58e00507-4123-49d9-a9de-0f5c7a267cc4,U_BerettaM1918_Wep_Trench,Automatico M1918 Trench,menu catalogue,assault,primary,200,1,0
+509,765a6856-3a80-4196-8db6-14a95b94ab85,U_MP18_Wep_Accuracy,MP 18 Optical,menu catalogue,assault,primary,200,0,0
+510,a498d568-2f50-449c-ba5d-6864ab34f8d2,U_MP18_Wep_Burst,MP 18 Experimental,menu catalogue,assault,primary,200,2,0
+511,d71da743-8f97-430b-a794-50f7974c28ec,U_CeiRigottiM1895_Wep_Range,Cei-Rigotti Optical,menu catalogue,medic,primary,200,0,0
+512,de3e0902-9c36-4cfa-b872-49282591f11c,U_CeiRigottiM1895_Wep_Trench,Cei-Rigotti Trench,menu catalogue,medic,primary,200,1,0
+513,3dca71ec-ebcc-464c-b3cd-7251372fc0ad,U_MauserSL1916,Selbstlader M1916 Factory,menu catalogue,medic,primary,200,0,0
+514,88336091-0676-4b12-ba91-810c25ed67c4,U_MauserSL1916_Wep_Range,Selbstlader M1916 Optical,menu catalogue,medic,primary,200,3,0
+515,edf7e9db-5847-4e21-9ef0-c1e01ed80d8b,U_MauserSL1916_Wep_Scope,Selbstlader M1916 Marksman,menu catalogue,medic,primary,200,2,0
+516,beb31317-ebbf-45fb-a102-0e115daa5551,U_Mondragon_Wep_Bipod,Mondragón Sniper,menu catalogue,medic,primary,200,3,0
+517,08ad9e6c-d453-48f4-bde5-cf84652a12f0,U_Mondragon_Wep_Range,Mondragón Optical,menu catalogue,medic,primary,200,3,0
+518,edeca6b4-795f-45b2-bd3f-967e96d40c7d,U_Mondragon_Wep_Stability,Mondragón Storm,menu catalogue,medic,primary,200,1,0
+519,dd36e432-b119-4d0f-95a1-541493bf7ee6,U_WinchesterM1907,M1907 SL Factory,menu catalogue,medic,primary,200,1,0
+520,a9507fbd-8b45-49e6-803c-53a5d5ee0406,U_WinchesterM1907_Wep_Auto,M1907 SL Sweeper,menu catalogue,medic,primary,200,0,0
+521,2dfef12d-7110-47f9-9185-78a081bde76a,U_WinchesterM1907_Wep_Trench,M1907 SL Trench,menu catalogue,medic,primary,200,2,0
+522,ed262207-65c8-46e1-b5d4-d7468143790f,U_RemingtonM10,Model 10-A Factory,menu catalogue,assault,primary,200,1,0
+523,508e534a-a7a5-41a1-8f8f-fedfa0afda93,U_RemingtonM10_Wep_Choke,Model 10-A Hunter,menu catalogue,assault,primary,200,3,0
+524,16d7c222-5aca-4728-854d-6282e44846dc,U_RemingtonM10_Wep_Slug,Model 10-A Slug,menu catalogue,assault,primary,200,3,0
+525,20d21e3d-ba5f-4239-8f90-42fcdda12f51,U_Winchester1897_Wep_Choke,M97 Trench Gun Hunter,menu catalogue,assault,primary,200,1,0
+526,ea7c6cf1-5801-4c52-8685-51b4c7b90ce9,U_Winchester1897_Wep_LowRecoil,M97 Trench Gun Backbored,menu catalogue,assault,primary,200,0,0
+527,9f97b37e-2a81-4ae3-a96a-4402b30bf184,U_Winchester1897_Wep_Sweeper,M97 Trench Gun Sweeper,menu catalogue,assault,primary,200,2,0
+528,101fad96-0e8b-4ab2-9299-299a15cb5bf1,U_BerettaM1915,Modello 1915,menu catalogue,support,sidearm,150,0,0
+529,25b28666-332d-4fcb-ad68-18184ad37702,U_LancasterHowdah,Howdah Pistol,menu catalogue,assault,sidearm,150,0,0
+530,009736c2-b237-49ae-9dd1-e77af7771ff2,U_LugerP08,P08 Pistol,menu catalogue,any,sidearm,150,0,0
+531,447b3866-1241-42d7-8ab2-384727cfe624,U_WebFosAutoRev_455Webley,Auto Revolver,menu catalogue,medic,sidearm,150,0,0
+532,2eef7ffc-a1a4-4143-a0df-3f41ef611433,U_Gewehr98,Gewehr 98 Infantry,menu catalogue,scout,primary,200,2,0
+533,2e2f512c-d9dc-470e-86e0-8b5f827fea8a,U_Gewehr98_Wep_LongRange,Gewehr 98 Sniper,menu catalogue,scout,primary,200,3,0
+534,da44f656-997f-4dd8-b3a2-34b9e057be19,U_Gewehr98_Wep_Scope,Gewehr 98 Marksman,menu catalogue,scout,primary,200,3,0
+535,cd35edd7-6f6e-4b72-acc7-37cd0e4d060a,U_LeeEnfieldSMLE,SMLE MKIII Infantry,menu catalogue,scout,primary,200,0,0
+536,db650ace-7b44-4fa1-a146-eae44e94c68c,U_LeeEnfieldSMLE_Wep_Med,SMLE MKIII Carbine,menu catalogue,scout,primary,200,3,0
+537,e372f592-9278-4777-a9e3-c91b171fd1f7,U_SteyrManM1895,Gewehr M.95 Infantry,menu catalogue,scout,primary,200,0,0
+538,7668c6b5-d793-442a-8afa-74e4cd158f33,U_SteyrManM1895_Wep_Med,Gewehr M.95 Carbine,menu catalogue,scout,primary,200,1,0
+539,7ed7ae0d-03c6-44d4-9072-261c6570b3bf,U_SteyrManM1895_Wep_Scope,Gewehr M.95 Marksman,menu catalogue,scout,primary,200,2,0
+540,4a960c79-5265-4559-b1d2-90e1b5be7238,U_WinchesterM1895,Russian 1895 Infantry,menu catalogue,scout,primary,200,3,0
+541,5bd7640b-2308-4cb9-98eb-26e4ab5ab1c9,U_WinchesterM1895_Wep_Long,Russian 1895 Sniper,menu catalogue,scout,primary,200,0,0
+542,11aaa000-bea2-44e4-a463-11ce25ca4e93,U_WinchesterM1895_Wep_Trench,Russian 1895 Trench,menu catalogue,scout,primary,200,1,0
+543,169d5da6-8db5-48b3-8101-db208c4bb4dd,U_MauserC96,C96,menu catalogue,medic,sidearm,150,0,0
+544,624e46ac-b9c2-45b0-b193-8d74c9437efa,U_BeduinDagger,Bedouin Dagger,menu catalogue,scout,melee,150,1,0
+545,edc97b49-0582-4166-a489-b2171f26b392,U_AmericanTrenchKnife,Compact Trench Knife,menu catalogue,support,melee,150,1,0
+546,01edb113-9a7a-4639-80c2-e557b0bfd95b,U_USTrenchKnife1917,US Trench Knife,menu catalogue,assault,melee,150,1,0
+548,7d987b4e-a08c-41ad-a68b-245fbb5b10ef,U_BARM1918_Wep_Stability,BAR M1918 Storm,menu catalogue,support,primary,200,3,0
+549,2d800408-99c2-4a84-9b8e-c713f4b6c450,U_BARM1918_Wep_Bipod,BAR M1918 Telescopic,menu catalogue,support,primary,200,3,0
+550,3231a399-b1db-4d04-b286-1338092424b9,U_BARM1918_Wep_Trench,BAR M1918 Trench,menu catalogue,support,primary,200,2,0
+551,5c2c5a64-6227-4fa3-a382-e9dd68c66dad,U_HuotAutoRifle,Huot Automatic Low Weight,menu catalogue,support,primary,200,10,0
+552,2b253855-7ba0-4ff6-9f25-57d53b15fe32,U_Hellriegel1915,Hellriegel 1915 Factory,menu catalogue,assault,primary,200,10,0
+553,47beb21c-2cd6-4ed0-8253-33f8f980eb94,U_Luger1906,Selbstlader 1906 Factory,menu catalogue,medic,primary,200,10,0
+554,1f42e46e-603b-4325-aa42-31b86210d47c,U_RemingtonModel8,Autoloading 8 .35 Factory,menu catalogue,medic,primary,200,1,0
+555,9e7be0c2-e44d-4b4f-99a7-b05d4451d254,U_RemingtonModel8_Wep_ExtendedMag,Autoloading 8 .25 Extended,menu catalogue,medic,primary,200,2,0
+556,2066b449-91c9-4b9c-8c4c-40f5b9f0a58e,U_RemingtonModel8_Wep_Scope,Autoloading 8 .35 Marksman,menu catalogue,medic,primary,200,3,0
+557,31d6d032-5b6f-4494-a04a-0fb8edb130bb,U_BrowningA5_Wep_Choke,12g Automatic Hunter,menu catalogue,assault,primary,200,3,0
+558,d7a0ded9-ec54-4523-9294-656fa1881fe9,U_BrowningA5_Wep_ExtensionTube,12g Automatic Extended,menu catalogue,assault,primary,200,3,0
+559,fa78afdf-d06d-4cbe-b325-945f9b4091c3,U_BrowningA5_Wep_LowRecoil,12g Automatic Backbored,menu catalogue,assault,primary,200,2,0
+560,f08bc756-2600-4834-bdba-4e53c4a24e1d,U_Bodeo1889,Bodeo 1889,menu catalogue,scout,sidearm,150,0,0
+561,4dd1fad2-1cf1-496c-be29-bdaebc931d74,U_BorchardtC93,C93,menu catalogue,support,sidearm,150,10,0
+562,b8ea5e4d-5b6a-9958-473f-20e8b2088cfd,U_Bulldog,Bull Dog Revolver,menu catalogue,support,sidearm,150,0,0
+563,a666d907-0f72-4641-b43a-6aa756ffbc03,U_FN1903,Mle 1903,menu catalogue,any,sidearm,150,0,0
+564,f5f1faa5-1791-441f-bdb5-82f9a4d14baf,U_GasserM1870,Gasser M1870,menu catalogue,assault,sidearm,150,0,0
+565,33f9105c-40c7-3980-7982-add4b9f6311a,U_Kolibri,Kolibri,menu catalogue,scout,sidearm,150,10,0
+566,e5a72aa0-02c9-40b8-a74d-d60c921d1288,U_MarsAutoPistol,Mars Automatic,menu catalogue,scout,sidearm,150,0,0
+567,333d0b8c-404b-4b99-9588-b01736e0b742,U_SteyrM1912,Repetierpistole M1912,menu catalogue,support,sidearm,150,0,0
+568,43e292f0-511b-458b-852a-7ebdb20f6b27,U_MartiniHenry,Martini-Henry Infantry,menu catalogue,scout,primary,200,10,0
+569,ba5e14ff-d373-4927-9d0f-11cd9423ae4b,U_SpringfieldM1903_Wep_LongRange,M1903 Sniper,menu catalogue,scout,primary,200,3,0
+570,9984202b-fe89-447c-879b-25a2b797a176,U_SpringfieldM1903_Wep_Pedersen,M1903 Experimental,menu catalogue,scout,primary,200,1,0
+571,b0987d7e-f43d-4aa7-9a8e-a33efa985864,U_SpringfieldM1903_Wep_Scope,M1903 Marksman,menu catalogue,scout,primary,200,2,0
+572,0cc870e0-7aae-44fe-b9d8-5d90706af38b,U_LugerArtillery,P08 Artillerie,menu catalogue,any,sidearm,150,0,0
+573,6cb23e70-f191-4043-951a-b43d6d2cf4a2,U_PieperCarbine,Pieper M1893,menu catalogue,pilot,sidearm,150,0,0
+574,7085a5b9-6a77-4766-83cd-3666da3edf28,U_SawnOffShotgun,Sawed Off Shotgun,menu catalogue,tanker,sidearm,150,10,0
+575,3dc12572-2d2f-4439-95ca-8dfb80ba17f5,U_M1911_Stock,M1911 Extended,menu catalogue,pilot,sidearm,150,10,0
+576,d8aeb334-58e2-4a52-83ba-f3c2107196f0,U_FrommerStopAuto,Frommer Stop Auto,menu catalogue,tanker,sidearm,150,0,0
+577,e0c46f74-92cf-0c0c-e475-806b37e14706,U_Hammerless,1903 Hammerless,menu catalogue,assault,sidearm,150,0,0
+578,fae1ea24-dfbe-3e0a-e525-bc20340fe196,U_FrommerStop,Frommer Stop,menu catalogue,scout,sidearm,150,0,0
+579,8373b804-511a-ab86-256d-9ce36ce25ba5,U_Mauser1914,Taschenpistole M1914,menu catalogue,medic,sidearm,150,0,0
+580,87643e53-cd17-ffc4-167b-aa72301a323a,U_SmithWesson,No. 3 Revolver,menu catalogue,assault,sidearm,150,10,0
+653,dc8d24a5-b621-499c-bd65-3f958099596f,U_BARM1918,BARM1918,internal name,support,primary,200,2,0
+699,ef0cf99f-87aa-43bd-9bb1-27e5dd25ce99,U_BARM1918_Wep_Range,BARM1918 Range,internal name,support,primary,200,3,0
+731,e3187c0b-7ac3-408e-8e65-2a97512454b8,U_BerettaM1915_9mmG,M1915 Glisenti,"game text, id by pattern",support,sidearm,150,0,0
+768,50ef60cb-b946-4917-8ec6-ea654f9f6157,U_BerettaM1918_Wep_Burst,Automatico M1918 Burst,menu catalogue,assault,primary,200,2,0
+805,d010cb3c-bf74-492e-8b89-f762b7450697,U_Bergmann1915MG_Wep_Bipod,MG15 n.A. Telescopic,menu catalogue,support,primary,200,3,0
+861,7973fbf1-8051-40a9-92a0-2a0b87d00179,U_BrowningA5,12g Automatic,menu catalogue,assault,primary,200,2,0
+886,425d07ac-3da9-4ed9-8d0d-629196759f43,U_BrowningA5_Wep_Sweeper,BrowningA5 Sweeper,internal name,assault,primary,200,3,0
+992,cdb8ccc4-dc8f-40dd-9b58-913bdceec260,U_CeiRigottiM1895_Wep_Scope,CeiRigottiM1895 Scope,internal name,medic,primary,200,0,0
+993,cc0c0638-0391-4baf-b158-07feb1e3358e,U_CeiRigottiM1895_Wep_Stability,Cei-Rigotti Storm,menu catalogue,medic,primary,200,1,0
+1333,95d15730-8500-49c7-9896-c0dd0d3a9136,U_Gewehr98_Wep_MedRange,Gewehr 98 Carbine,menu catalogue,scout,primary,200,3,0
+1381,9efbae02-645e-4e29-824e-2c38a0974ffd,U_HotchkissM1909,M1909 Benét–Mercié,menu catalogue,support,primary,200,2,0
+1557,b8c8dbd2-2f4d-4711-a016-dfa495afeeb1,U_LeeEnfieldSMLE_Wep_Long,SMLE MKIII Sniper,menu catalogue,scout,primary,200,0,0
+1603,5a73bd14-6d30-4cb6-9562-31adb2cee825,U_LewisMG_Wep_Emag,Lewis Gun Extended Magazine,menu catalogue,support,primary,200,0,0
+1748,8685c93e-d475-4aec-b250-8b8d543bc665,U_MP18_Wep_Stability,MP 18 Storm,menu catalogue,assault,primary,200,1,0
+1776,f206ea81-5a6b-487f-87be-fc03731e186d,U_MadsenMG_Wep_Emag,Madsen MG Extended Magazine,menu catalogue,support,primary,200,0,0
+1864,66e93fd1-702e-4ab8-9ec0-cb4530168c5f,U_MauserC96_Wep_Emag,C96 Extended Magazine,"game text, id by pattern",scout,sidearm,150,0,0
+1900,3574b283-f777-45d9-b188-11bf665dd975,U_MauserSL1916_Wep_Emag,Selbstlader M1916 Extended Magazine,menu catalogue,medic,primary,200,0,0
+1901,7fb70013-6d19-45a1-9b3b-da6a653623a7,U_MauserSL1916_Wep_Stability,MauserSL1916 Stability,internal name,medic,primary,200,2,0
+1902,d9887710-544d-4d27-8953-d3fdc964c1ce,U_MauserSL1916_Wep_Trench,MauserSL1916 Trench,internal name,medic,primary,200,3,0
+1944,f4b852bc-ceb5-4583-971c-e622dd30f4ec,U_Mondragon,Mondragón,menu catalogue,medic,primary,200,1,0
+1994,ebdaf7c7-b18b-4031-bd9b-c6067456b9c8,U_Mondragon_Wep_Scope,Mondragón Marksman,menu catalogue,medic,primary,200,2,0
+2197,e0eecd48-d79f-4a0b-878c-5d171125f7a2,U_RemingtonM10_Wep_Sweeper,Model 10-A Sweeper,menu catalogue,assault,primary,200,3,0
+2255,df39eb57-d4c5-46a5-b586-934fdb39e5b2,U_RemingtonModel8_Wep_Auto,RemingtonModel8 Auto,internal name,medic,primary,200,3,0
+2256,3f25243b-2e8f-40f5-be29-8ff2f4e7cb83,U_RemingtonModel8_Wep_Emag,RemingtonModel8 Emag,internal name,medic,primary,200,3,0
+2257,b4d829bf-93e2-4597-8409-a7f2e1652e52,U_RemingtonModel8_Wep_Trench,RemingtonModel8 Trench,internal name,medic,primary,200,3,0
+2391,72510aff-0b73-4b66-9376-4defd95a5b54,U_SpringfieldM1903,M1903,menu catalogue,scout,primary,200,2,0
+2443,f5ab5e10-360a-4bee-93d4-ea1ef3bd672e,U_SpringfieldM1903_Wep_MedRange,SpringfieldM1903 MedRange,internal name,scout,primary,200,3,0
+2522,0f2693a7-0bda-437f-9e47-8623ea675d84,U_SteyrManM1895_Wep_Long,Gewehr M.95 Sniper,menu catalogue,scout,primary,200,3,0
+2602,16659b4f-b340-415e-9148-b54e9cacd9e1,U_Winchester1897,M97 Trench Gun,menu catalogue,assault,primary,200,0,0
+2691,a54bcde0-0573-4bd6-9d94-f8269e43fbd7,U_WinchesterM1895_Wep_Scope,Russian 1895 Marksman,menu catalogue,scout,primary,200,2,0
+2726,86fe61c4-54bb-402e-9cca-d9b383d308b4,U_WinchesterM1907_Wep_Emag,M1907 SL Extended Magazine,menu catalogue,medic,primary,200,3,0
