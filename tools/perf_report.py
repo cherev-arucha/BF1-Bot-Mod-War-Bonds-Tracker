@@ -21,11 +21,13 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(APP))
 
-LINE = re.compile(r"ms=(\d+) thread=\w+ (performance|server_tick_rate|offline_config_loaded) ")
+LINE = re.compile(r"ms=(\d+) thread=\w+ (performance|server_tick_rate|offline_config_loaded|local_round_report) ")
 FIELD = re.compile(r"(\w+)=([-\d.]+)")
-LEVEL = re.compile(r'"levelName":"([^"]+)","gameMode":"([^"]+)"')
 WORD = re.compile(r"(\w+)=(\S+)")
 IN_MATCH_AI_MS = 0.5          # the mod's bot AI only runs in a match; menus and loading show ~0
+BETWEEN = "countdowns, scoreboards"   # seconds just before a round starts or after it ends
+UNFINISHED = "round not finished"     # a round with no end report (game closed mid-round)
+EDGE_MS = 180_000
 BUCKETS = (("58+", 58), ("50-57", 50), ("40-49", 40), ("under 40", 0))
 
 
@@ -46,24 +48,28 @@ class Session:
     def __init__(self, log: Path):
         self.log = log
         self.config: dict[str, str] = {}
-        self.seconds: list[dict] = []        # in-match seconds: frames, speed, ai_ms, worst_ms, map
+        self.seconds: list[dict] = []        # in-match seconds: ms, frames, speed, ai_ms, worst_ms, map
+        self.rounds: list[tuple[float, float, str]] = []   # (start ms, end ms, "Map Mode") from round reports
 
     def read(self) -> "Session":
-        level = mode = ""
         perf: dict[str, tuple[str, dict]] = {}
         with open(self.log, encoding="utf-8", errors="replace") as f:
             for line in f:
-                if '"levelName"' in line:
-                    m = LEVEL.search(line)
-                    if m:
-                        level, mode = m.groups()
-                    continue
                 m = LINE.match(line)
                 if not m:
                     continue
                 ms, kind = m.group(1), m.group(2)
                 if kind == "offline_config_loaded":
                     self.config = dict(WORD.findall(line))
+                    continue
+                if kind == "local_round_report":
+                    # The game names a map only as its round ends, so rounds are placed from this report's
+                    # end time and duration.
+                    w = dict(WORD.findall(line))
+                    end = float(ms)
+                    start = end - float(w.get("duration", 0)) * 1000 - 2000
+                    name = f"{short_level(w.get('level', ''))} {w.get('mode', '').rstrip('0123456789')}".strip()
+                    self.rounds.append((start, end + 2000, name))
                     continue
                 d = dict(FIELD.findall(line))
                 other = perf.pop(ms, None)            # the two lines share a timestamp, in either order
@@ -74,15 +80,18 @@ class Session:
                     perf = {ms: (kind, d)}
                     continue
                 p, d = (d, other[1]) if kind == "performance" else (other[1], d)
-                if not level or "Frontend" in level or float(p.get("simulation_ms", 0)) < IN_MATCH_AI_MS:
+                if float(p.get("simulation_ms", 0)) < IN_MATCH_AI_MS:
                     continue
                 self.seconds.append({
+                    "ms": float(ms),
                     "frames": float(p["frames"]),
                     "speed": float(d.get("simulated_seconds", 1.0)),
                     "ai_ms": float(p["simulation_ms"]),
                     "worst_ms": float(p.get("max_module_ms", 0)),
-                    "map": f"{short_level(level)} {mode.rstrip('0123456789')}".strip(),
                 })
+        for r in self.seconds:
+            r["map"] = next((name for a, b, name in self.rounds if a <= r["ms"] <= b), None) or (
+                BETWEEN if any(a - EDGE_MS <= r["ms"] <= b + EDGE_MS for a, b, _ in self.rounds) else UNFINISHED)
         return self
 
     def started(self) -> str:
@@ -154,7 +163,8 @@ def report_many(sessions: list[Session]) -> None:
     for s in sessions:
         label = f"{s.started()} {s.log.stem.removeprefix('runtime_')}"
         if s.seconds:
-            maps = ", ".join(dict.fromkeys(r["map"].split()[0] for r in s.seconds))
+            maps = ", ".join(dict.fromkeys(r["map"].split()[0] for r in s.seconds
+                                           if r["map"] not in (BETWEEN, UNFINISHED)))
             print(row(label, summary(s.seconds)) + f"  {session_settings(s)}  {maps}")
         else:
             print(f"{label:24} {'(no match time)':>42}  {session_settings(s)}")
