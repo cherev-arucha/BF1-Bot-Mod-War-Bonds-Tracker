@@ -44,6 +44,12 @@ read-only (`research/memdisasm.py`).
   and none holds every flag: the small one alone has the Ammo Crate, Medical Crate, Sniper Shield, Sniper Decoy and
   Trench Periscope. `research/storedata.py` merges them: 2471 of 2767 indexes have a record. The other 296 have no
   record in any table and no price.
+- Completeness check (2026-12-07): every one of the 2767 flag GUIDs was searched for in all game memory (4.7 GB).
+  Of the 296 flags with no merged record, 66 have record-shaped copies elsewhere, all price -1 (class icons, scope
+  and reticle options, bayonet variants, Ammo Pouch, Bandages, Spawn Beacon); the other 230 appear only outside
+  record layouts. All 4813 record copies of the other flags agree with `data/store_data.csv`. Of the menu's 273
+  items, the 153 not in the shop are all price -1 (60 owned by default, 92 not, e.g. DLC and pre-order weapons,
+  most melee) or Bayonet Charge at 0. So the game sells nothing for War Bonds beyond the 152 shop items.
 - The same records hold the **War Bond store data** (confirmed against the in-game menu, 2026-12-03):
   `+0x18` required class rank (int32), `+0x20` pointer to the class-rank stat key (`kr_assault`, `kr_medic`,
   `kr_support`, `kr_scout`, `kr_tanker`, `kr_pilot`; empty = any class), `+0x30` War Bond price (int32; `-1` = not sold),
