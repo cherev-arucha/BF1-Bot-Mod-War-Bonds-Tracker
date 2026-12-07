@@ -27,6 +27,10 @@ the game without the app always returns to your real unlocks. Requires `UnlockAl
   fingerprints), `catalogue_map` (builds the store list).
 - `tools/make_release.py` – builds `dist/WarBonds-<date>.zip` for players (app, store data, launcher,
   `PLAYER GUIDE.md`; no research tools, purchases or settings).
+- `tools/perf_report.py` – match performance from the mod's own runtime log (read-only): game speed, server
+  frame rate, bot AI time and hitches per map. The mod's server runs a fixed 60 Hz clock and does not catch up,
+  so under 60 frames the match runs in slow motion. `--sessions N` compares the newest N sessions to judge a
+  settings change.
 
 ## Running the app
 
