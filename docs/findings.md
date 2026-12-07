@@ -40,12 +40,17 @@ read-only (`research/memdisasm.py`).
   Node: left `+0x0`, right `+0x8`, GUID key `+0x20` (16 bytes, little-endian GUID), index `+0x30` (int32).
 - 2767 entries, indexes `0..2766`, each used exactly once. Identical across sessions so far.
 - Names: a sorted table of unlock records in memory, stride `0x50`, GUID at `+0x0`, name pointer at `+0x40`
-  (e.g. `U_HotchkissM1909_Wep_Stability`). 2466 of 2767 indexes are named.
+  (e.g. `U_HotchkissM1909_Wep_Stability`). There are several such tables (2026-12-07: 2936, 1763 and 146 records),
+  and none holds every flag: the small one alone has the Ammo Crate, Medical Crate, Sniper Shield, Sniper Decoy and
+  Trench Periscope. `research/storedata.py` merges them: 2471 of 2767 indexes have a record. The other 296 have no
+  record in any table and no price.
 - The same records hold the **War Bond store data** (confirmed against the in-game menu, 2026-12-03):
   `+0x18` required class rank (int32), `+0x20` pointer to the class-rank stat key (`kr_assault`, `kr_medic`,
   `kr_support`, `kr_scout`, `kr_tanker`, `kr_pilot`; empty = any class), `+0x30` War Bond price (int32; `-1` = not sold),
   `+0x10` a 32-bit hash, `+0x28`/`+0x38` unidentified pointers. Extracted by `research/storedata.py` into
-  `data/store_data.csv`: 147 items for sale (89 x 200, 32 x 150, 14 x 250 vehicle packages, 12 x 60 gadgets/grenades).
+  `data/store_data.csv`: 152 items for sale (89 x 200, 32 x 150, 14 x 250 vehicle packages, 17 x 60 gadgets/grenades),
+  plus Bayonet Charge at price 0 (free; not in the shop). Until 2026-12-07 only the largest table was read, which
+  missed the five 60-War-Bond gadgets above.
   Result: `data/unlock_catalogue.csv` (`index, guid, owned, name`; `owned` = menu snapshot on 2026-12-03).
 
 ## 4. Where ownership flags live: three lists per player
@@ -116,10 +121,13 @@ Bots' log lines (`bots_equipment ... asset=Gameplay/Weapons/...`) show full asse
 - Text encoding: Latin-1, except bytes 0x82/0x86 = dash and 0x83/0x84 = quotes ("M1909 Benét–Mercié").
 - The menu's item JSON (code, identifier, guid, nameSid, image, stats) is in memory and lists 274 items.
   Its `identifier` equals the unlock record's `+0x10`.
-- `research/storenames.py` -> `data/store_names.csv`. Of the 147 War Bond items:
+- `research/storenames.py` -> `data/store_names.csv`. Of the 152 War Bond items:
   - 120 named via the menu JSON;
   - 17 (vehicle packages, Mortar HE, M1915 Glisenti, C96 Extended Magazine) via game text ids that follow the
     game's naming (`ID_P_VNAME_P_*` for vehicle packages), each checked to exist in the text table;
+  - 5 gadgets (Ammo Crate, Medical Crate, Sniper Shield, Sniper Decoy, Trench Periscope) via the text id derived
+    from the internal name (`U_AmmoCrate` -> `ID_P_INAME_AMMOCRATE`; `U_TrPeriscope` -> `ID_P_INAME_PERISCOPE`,
+    the only id in memory ending the name), applied automatically to any priced item the menu JSON does not list;
   - 10 weapon variants (index 653+, e.g. `U_BARM1918_Wep_Range`, `U_RemingtonModel8_Wep_Trench`) are not in the
     menu JSON and no text id was found; probably cut variants the menu never shows. They keep readable internal
     names.

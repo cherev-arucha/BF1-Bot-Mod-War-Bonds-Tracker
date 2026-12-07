@@ -108,19 +108,41 @@ rows = []
 for (guid, ident), sid in sorted(sids.items(), key=lambda kv: kv[1]):
     name = texts.get(loc_hash(sid))
     if name: rows.append((guid, ident, sid, name, 'menu catalogue'))
+def sid_by_name(internal: str):
+    """Text id for a priced item the menu catalogue does not list, derived from its internal name: the game's ids are
+    ID_P_<I|W|V>NAME_<NAME> (U_AmmoCrate -> ID_P_INAME_AMMOCRATE). Failing an exact match, the longest id in memory
+    whose <NAME> ends the internal name, if only one (U_TrPeriscope -> ID_P_INAME_PERISCOPE)."""
+    base = re.sub(r'^U_', '', internal).upper()
+    for kind in 'IWV':
+        sid = f'ID_P_{kind}NAME_{base}'
+        if loc_hash(sid) in texts:
+            return sid
+    tails = [i for i in all_ids if re.fullmatch(r'ID_P_[IWV]NAME_[A-Z0-9_]{4,}', i) and loc_hash(i) in texts
+             and base.endswith(i.split('NAME_', 1)[1]) and not i.split('NAME_', 1)[1].startswith('U_')]
+    if not tails:
+        return None
+    longest = max(len(i) for i in tails)
+    best = [i for i in tails if len(i) == longest]
+    return best[0] if len(best) == 1 else None
+
 if store_data:
+    named = {g for g, *_ in rows}
     for r in csv.DictReader(open(store_data, encoding='utf-8', newline='')):
+        if r['guid'] in named or r['price'] == '-1' or not r['name']:
+            continue
         sid = PATTERN_SIDS.get(r['name'])
         if sid and loc_hash(sid) in texts:
             rows.append((r['guid'], r['identifier'], sid, texts[loc_hash(sid)], 'game text, id by pattern'))
         elif sid:
             print(f'warning: {sid} not in the text table')
+        elif (sid := sid_by_name(r['name'])):
+            rows.append((r['guid'], r['identifier'], sid, texts[loc_hash(sid)], 'game text, id by name'))
 with open(out_csv, 'w', newline='', encoding='utf-8') as f:
-    w = csv.writer(f); w.writerow(['guid', 'identifier', 'name_sid', 'store_name', 'source']); w.writerows(rows)
+    w = csv.writer(f, lineterminator='\n'); w.writerow(['guid', 'identifier', 'name_sid', 'store_name', 'source']); w.writerows(rows)
 print(f'wrote {len(rows)} names ({len(sids)} catalogue items + pattern ids) -> {out_csv}')
 
 if ids_csv:
     found = sorted((i, texts[loc_hash(i)]) for i in all_ids if loc_hash(i) in texts)
     with open(ids_csv, 'w', newline='', encoding='utf-8') as f:
-        w = csv.writer(f); w.writerow(['id', 'text']); w.writerows(found)
+        w = csv.writer(f, lineterminator='\n'); w.writerow(['id', 'text']); w.writerows(found)
     print(f'{len(found)} of {len(all_ids)} ID_ strings in memory name a text -> {ids_csv}')

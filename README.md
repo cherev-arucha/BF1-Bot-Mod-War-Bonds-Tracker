@@ -62,8 +62,8 @@ python -m warbonds.shop refund 500
 
 The store list is `data/store_items.csv`, made by `python -m warbonds.catalogue_map` from
 `data/store_data.csv`: the game's own price, gating class and required class rank for each of the
-147 items it sells (extracted with `research/storedata.py` while the game runs), named from
-`data/store_names.csv` (the game's own English text, extracted with `research/storenames.py`; 137 of 147
+152 items it sells (extracted with `research/storedata.py` while the game runs), named from
+`data/store_names.csv` (the game's own English text, extracted with `research/storenames.py`; 142 of 152
 named). The other 10 are weapon variants the game's menu does not list; the shop hides them and won't sell
 them until they are tested in game (`list --hidden` shows them; `HIDE_UNNAMED` in `warbonds/shop.py`). Re-running it overwrites hand edits. Class rank is worked out from class score; the score-per-rank figures at the top
 of `warbonds/shop.py` come from community sources, because the game client does not contain them

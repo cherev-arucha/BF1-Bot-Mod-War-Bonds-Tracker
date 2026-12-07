@@ -272,6 +272,10 @@ a9507fbd-8b45-49e6-803c-53a5d5ee0406,2052200882,ID_P_WNAME_WIN1907_AUTO,M1907 SL
 a54bcde0-0573-4bd6-9d94-f8269e43fbd7,3957878987,ID_P_WNAME_WINM1895_SCOPE,Russian 1895 Marksman,menu catalogue
 f6731994-3c9d-402c-b690-62ed2cc53306,966175237,ID_P_WNAME_WINM1895_SI,Russian 1895,menu catalogue
 11aaa000-bea2-44e4-a463-11ce25ca4e93,1171950088,ID_P_WNAME_WINM1895_TRENCH,Russian 1895 Trench,menu catalogue
+670f817e-89a6-4048-b8b2-d9997dd97982,2695861739,ID_P_INAME_MEDICBAG,Medical Crate,"game text, id by name"
+c85a5030-c6da-4def-8ba5-3087a80dec17,2962677337,ID_P_INAME_HELMETDECOY,Sniper Decoy,"game text, id by name"
+370323ad-6afd-4d44-899e-7fb8144e580f,4218655203,ID_P_INAME_SHIELD,Sniper Shield,"game text, id by name"
+2b0ec5c1-81a5-424a-a181-29b1e9920dda,896715205,ID_P_INAME_AMMOCRATE,Ammo Crate,"game text, id by name"
 8bd0fabd-dcce-4031-8156-b77866fce1a0,914705543,ID_P_INAME_MORTAR_HE,Mortar – HE,"game text, id by pattern"
 5f9ee054-b187-4e5f-8c17-20414dd936f8,2999109026,ID_P_VNAME_P_LIGHT_FLANKER,Light Flanker Tank,"game text, id by pattern"
 0209f742-63e4-44eb-8d59-2f32376a5a18,1751665967,ID_P_VNAME_P_LIGHT_HOWITZER,Light Howitzer Tank,"game text, id by pattern"
@@ -287,5 +291,6 @@ fef203cb-39d0-42da-9bdf-d9860afdcbfa,126108314,ID_P_VNAME_P_BOMBER_FIRE,Firestor
 911ea1a1-d98f-4a49-9d59-037e2815ba12,2223709116,ID_P_VNAME_P_BOMBER_TORP,Torpedo Bomber,"game text, id by pattern"
 551169b3-86fe-43e1-b6d1-803538144c85,2363109209,ID_P_VNAME_P_FIGHTER_KILLER,Bomber Killer,"game text, id by pattern"
 80898555-0015-4f22-b8c4-2455ec013318,2278737776,ID_P_VNAME_P_FIGHTER_TRENCH,Trench Fighter,"game text, id by pattern"
+c43d1466-f9d1-474b-a737-3820b6989819,4217521473,ID_P_INAME_PERISCOPE,Trench Periscope,"game text, id by name"
 e3187c0b-7ac3-408e-8e65-2a97512454b8,86975442,ID_P_WNAME_BERETTA19159MMG,M1915 Glisenti,"game text, id by pattern"
 66e93fd1-702e-4ab8-9ec0-cb4530168c5f,3238055566,ID_P_WNAME_C96_EMAG,C96 Extended Magazine,"game text, id by pattern"

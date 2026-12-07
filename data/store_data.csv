@@ -206,6 +206,7 @@ index,guid,name,class_key,class_rank,price,identifier
 462,8219207a-41e6-4ed2-a3e8-9690752ec40c,U_Incendiary,,0,60,2732053040
 463,67b5683d-d897-4881-bb86-dacb9947264e,U_MiniGrenade,,0,60,3074763093
 464,d4a99456-2aba-4376-9870-200fd24c5d45,U_Grenade_AT,,0,60,835279791
+465,670f817e-89a6-4048-b8b2-d9997dd97982,U_MedicBag,kr_medic,0,60,2695861739
 466,165ed044-c2c5-43a1-be04-8618fa5072d4,U_RifleGL_HE,kr_medic,0,60,1857825175
 467,03fdf635-8e98-4f74-a176-db4960304df5,U_RifleGL_Smoke,kr_medic,0,60,636874883
 468,9aa7f012-93cb-4ca2-9b5f-3ddefb7050bd,U_Hatchet,kr_scout,2,150,3421133548
@@ -214,7 +215,10 @@ index,guid,name,class_key,class_rank,price,identifier
 471,f56f6ebf-b486-47e8-b31c-7ec694e51498,U_SpikedClub,kr_assault,2,150,2058656809
 472,bcc17d36-9b5e-48e7-bcd0-2c390d0aa5e0,U_TrenchMace,kr_support,2,150,4070510716
 473,adad5f72-bd74-46ef-ab42-99f95d88df8e,U_FlareGun_Flash,kr_scout,0,60,164503445
+474,c85a5030-c6da-4def-8ba5-3087a80dec17,U_HelmetDecoy,kr_scout,0,60,2962677337
 475,95a5e9d8-e949-46c2-b5ca-36b3ca4c2e9d,U_LimpetMine,kr_support,0,60,4142391480
+476,370323ad-6afd-4d44-899e-7fb8144e580f,U_Shield,kr_scout,0,60,4218655203
+477,2b0ec5c1-81a5-424a-a181-29b1e9920dda,U_AmmoCrate,kr_support,0,60,896715205
 478,8bd0fabd-dcce-4031-8156-b77866fce1a0,U_Mortar_HE,kr_support,0,60,914705543
 479,9cf9ea1c-39a1-4365-85a1-3645b9621901,U_TripWireBurn,kr_scout,0,60,1445876518
 480,033299d1-a8e6-4a5a-8932-6f2091745a9d,U_TripWireGas,kr_scout,0,60,732275702
@@ -284,6 +288,7 @@ index,guid,name,class_key,class_rank,price,identifier
 544,624e46ac-b9c2-45b0-b193-8d74c9437efa,U_BeduinDagger,kr_scout,1,150,1394482692
 545,edc97b49-0582-4166-a489-b2171f26b392,U_AmericanTrenchKnife,kr_support,1,150,1563715868
 546,01edb113-9a7a-4639-80c2-e557b0bfd95b,U_USTrenchKnife1917,kr_assault,1,150,2119187174
+547,c43d1466-f9d1-474b-a737-3820b6989819,U_TrPeriscope,kr_scout,0,60,4217521473
 548,7d987b4e-a08c-41ad-a68b-245fbb5b10ef,U_BARM1918_Wep_Stability,kr_support,3,200,442612708
 549,2d800408-99c2-4a84-9b8e-c713f4b6c450,U_BARM1918_Wep_Bipod,kr_support,3,200,1593532510
 550,3231a399-b1db-4d04-b286-1338092424b9,U_BARM1918_Wep_Trench,kr_support,2,200,2312294979

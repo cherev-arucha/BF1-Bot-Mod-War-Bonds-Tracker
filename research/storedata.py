@@ -61,15 +61,17 @@ def string_at(ptr):
 
 STRIDE = 0x50
 def record(a):
+    # A record counts if it has an internal name, or if its GUID is a known unlock flag (301 flags have no
+    # internal name; skipping them hid their prices, e.g. the Ammo Crate).
     b = read(a, STRIDE)
     if len(b) < STRIDE: return None
     name = string_at(struct.unpack('<Q', b[0x40:0x48])[0])
-    if not name: return None
+    if not name and str(uuid.UUID(bytes_le=b[:16])) not in catalogue: return None
     keyp = struct.unpack('<Q', b[0x20:0x28])[0]
     key = string_at(keyp) if not (base <= keyp < base + 0xd000000) else ''
     return {
         'guid': str(uuid.UUID(bytes_le=b[:16])),
-        'name': name,
+        'name': name or '',
         'class_key': key or '',
         'class_rank': struct.unpack('<i', b[0x18:0x1c])[0],
         'price': struct.unpack('<i', b[0x30:0x34])[0],
@@ -88,7 +90,7 @@ for s in scan(re.compile(re.escape(anchor_name.encode()) + b'\x00'), limit=20):
             tables.append(p - 0x40)
 print(f'tables found at: {[hex(t) for t in tables]}')
 
-best = None
+per_table = []
 for t in tables:
     recs = {}
     for direction in (-1, 1):
@@ -100,14 +102,22 @@ for t in tables:
             a += direction * STRIDE
     matched = sum(g in catalogue for g in recs)
     print(f'  table {t:#x}: {len(recs)} records, {matched} match catalogue GUIDs')
-    if best is None or matched > best[0]:
-        best = (matched, recs)
-if best is None:
+    per_table.append((t, recs))
+if not per_table:
     sys.exit('no table found')
-recs = best[1]
+# The game keeps several record tables (2026-12-07: 2936, 1763 and 146 records); none holds every flag. The
+# gadgets in the small one (Ammo Crate, Medical Crate, grenades, ...) are in no other. Merge them, largest table
+# first; a later table only adds GUIDs not yet seen. Only GUIDs in the catalogue are written, which leaves out the
+# unrelated memory each walk runs into past a table's end.
+recs = {}
+for t, table in sorted(per_table, key=lambda tr: -len(tr[1])):
+    for g, r in table.items():
+        if g in catalogue and g not in recs:
+            recs[g] = r
+print(f'merged: {len(recs)} of {len(catalogue)} catalogue flags have a record')
 
 with open(out_path, 'w', encoding='utf-8', newline='') as f:
-    w = csv.writer(f)
+    w = csv.writer(f, lineterminator='\n')
     w.writerow(['index', 'guid', 'name', 'class_key', 'class_rank', 'price', 'identifier'])
     for g, c in sorted(catalogue.items(), key=lambda kv: int(kv[1]['index'])):
         r = recs.get(g)
