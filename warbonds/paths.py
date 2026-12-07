@@ -114,6 +114,24 @@ def _load_settings() -> dict:
         return {}
 
 
+def _save_settings(s: dict) -> None:
+    SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = SETTINGS_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(s, indent=2), encoding="utf-8")
+    os.replace(tmp, SETTINGS_FILE)
+
+
+def setting(key: str, default=None):
+    """A player setting from data/settings.json (e.g. "refunds")."""
+    return _load_settings().get(key, default)
+
+
+def set_setting(key: str, value) -> None:
+    s = _load_settings()
+    s[key] = value
+    _save_settings(s)
+
+
 def _remember(d: Path) -> None:
     s = _load_settings()
     if s.get("game_dir") == str(d):
@@ -131,12 +149,44 @@ def _remember(d: Path) -> None:
 _cached: Path | None = None
 
 
+def chosen_game_dir() -> Path | None:
+    """The folder the player picked in Settings, if any (it overrides automatic detection)."""
+    s = _load_settings()
+    return Path(s["game_dir"]) if s.get("game_dir_chosen") and s.get("game_dir") else None
+
+
+def choose_game_dir(d: Path | None) -> Path | None:
+    """Set the player's folder (None = go back to automatic detection). Returns the folder now in use."""
+    global _cached
+    s = _load_settings()
+    if d is None:
+        s.pop("game_dir_chosen", None)
+    else:
+        d = Path(d)
+        if not is_game_dir(d):
+            raise GameNotFound(f"{d} is not a Battlefield 1 folder: it has no {GAME_EXE} or BF1Offline.db")
+        s["game_dir"], s["game_dir_chosen"] = str(d), True
+    _save_settings(s)
+    _cached = None
+    try:
+        return game_dir()
+    except GameNotFound:
+        return None
+
+
 def game_dir() -> Path:
-    """The Battlefield 1 folder. Raises GameNotFound with a hint if it cannot be found."""
+    """The Battlefield 1 folder. Raises GameNotFound with a hint if it cannot be found.
+    Order: BF1_GAME_DIR, the folder chosen in Settings, the running game, the last folder found, then a search."""
     global _cached
     env = os.environ.get("BF1_GAME_DIR")
     if env:
         return Path(env)
+    chosen = chosen_game_dir()
+    if chosen:
+        if is_game_dir(chosen):
+            return chosen
+        raise GameNotFound(f"The Battlefield 1 folder chosen in Settings ({chosen}) is no longer there. "
+                           f"Choose it again in Settings, or switch back to finding it automatically.")
     running = _running_game_dir()
     if running and is_game_dir(running):
         _cached = running
@@ -154,8 +204,8 @@ def game_dir() -> Path:
             _cached = d
             _remember(d)
             return d
-    raise GameNotFound("Battlefield 1 folder not found. Start the game once with the app open, or set "
-                       "BF1_GAME_DIR to the folder that holds BF1OFFLINE.exe.")
+    raise GameNotFound("Battlefield 1 folder not found. Choose it in Settings (the folder that holds "
+                       "BF1OFFLINE.exe), or start the game once with War Bonds open.")
 
 
 # --- fingerprints ------------------------------------------------------------------------------

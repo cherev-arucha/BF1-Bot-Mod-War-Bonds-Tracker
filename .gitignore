@@ -10,3 +10,9 @@ data/purchases.json
 data/settings.json
 data/.purchases-*.tmp
 data/*.tmp
+
+# Background delivery and window state (this machine only)
+data/delivery_status.json
+data/delivery.log
+data/.window.json
+data/.status-*.tmp

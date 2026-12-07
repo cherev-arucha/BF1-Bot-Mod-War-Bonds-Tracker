@@ -27,7 +27,7 @@ FILES = [
     "docs/findings.md",
     "docs/class_rank_research.md",
 ]
-NEVER = {"data/purchases.json", "data/settings.json"}
+NEVER = {"data/purchases.json", "data/settings.json", "data/delivery_status.json", "data/delivery.log"}
 
 
 def catalogue_without_ownership() -> bytes:
@@ -49,9 +49,10 @@ def main() -> int:
     target = dist / f"WarBonds-{time.strftime('%Y%m%d')}.zip"
     names = []
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
-        for py in sorted((APP / "warbonds").glob("*.py")):
-            names.append(f"warbonds/{py.name}")
-            z.write(py, f"{TOP}/warbonds/{py.name}")
+        for py in sorted((APP / "warbonds").glob("*.py")) + sorted((APP / "warbonds" / "ui").glob("*.html")):
+            rel = py.relative_to(APP).as_posix()
+            names.append(rel)
+            z.write(py, f"{TOP}/{rel}")
         for rel in FILES:
             assert rel not in NEVER
             z.write(APP / rel, f"{TOP}/{rel}")

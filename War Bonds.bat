@@ -1,5 +1,5 @@
 @echo off
-rem Starts the War Bonds app (no console window). Needs Python 3.9 or newer.
+rem Opens the War Bonds window (no console window). Needs Python 3.9 or newer.
 cd /d "%~dp0"
 python -c "import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)" >nul 2>nul
 if errorlevel 1 (
@@ -9,4 +9,4 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-start "" pythonw -m warbonds.app %*
+start "" pythonw -m warbonds.web %*

@@ -21,7 +21,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import bank
+from . import bank, paths
 
 STORE_ITEMS = bank.APP_DIR / "data" / "store_items.csv"
 
@@ -91,7 +91,7 @@ def status(item: dict, profile: bank.Profile, bought: set[int], available: int, 
         return "hidden (not in the game's menu)"
     need = item["class_rank"]
     if ENFORCE_CLASS_RANK and class_rank(profile, item["class"]) < need:
-        return f"needs {item['class']} rank {need}"
+        return f"needs {str(item['class']).capitalize()} rank {need}"
     if item["price"] > available:
         return "not enough bonds"
     return "available"
@@ -123,7 +123,15 @@ def buy(index: int, db_path: Path | None = None, purchases_path: Path = bank.PUR
     return record
 
 
-def refund(index: int, db_path: Path | None = None, purchases_path: Path = bank.PURCHASES_FILE) -> dict:
+def refunds_allowed() -> bool:
+    """Refunds are a player setting (Settings tab), off unless turned on."""
+    return bool(paths.setting("refunds", False))
+
+
+def refund(index: int, db_path: Path | None = None, purchases_path: Path = bank.PURCHASES_FILE,
+           allow: bool | None = None) -> dict:
+    if not (refunds_allowed() if allow is None else allow):
+        raise ShopError("Refunds are turned off. Turn them on in Settings to refund a purchase.")
     profile = bank.read_profile(db_path or bank.default_db_path())
     purchases = bank.load_purchases(purchases_path)
     for i, p in enumerate(purchases):

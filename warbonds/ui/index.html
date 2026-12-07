@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>War Bonds</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#110f0c; --panel:#1a1714; --panel2:#221e1a; --line:#312a23; --line2:#4a3f33;
+  --text:#ede5d9; --muted:#9d9286; --faint:#6f665d;
+  --amber:#e0a043; --amber2:#b97d2a; --ok:#73ad62; --bad:#d4604f; --blue:#7298c6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 560px at 12% -12%, rgba(224,160,67,.11), transparent 60%),
+    radial-gradient(900px 480px at 100% -5%, rgba(114,152,198,.07), transparent 55%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--text);
+  font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  min-height:100vh;
+}
+button{font:inherit;color:inherit}
+.mono{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace}
+.muted{color:var(--muted)}
+
+/* header */
+header{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;
+  padding:12px 24px;background:rgba(17,15,12,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:.2px;white-space:nowrap}
+.glyph{
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--amber),#7f5216);color:#1b1309;font-size:11.5px;font-weight:800;letter-spacing:-.4px;
+}
+.brand small{color:var(--muted);font-weight:400;font-size:12px}
+.spacer{flex:1}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis;
+  padding:4px 11px;border-radius:999px;font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.light-ok .dot{background:var(--ok);box-shadow:0 0 8px rgba(115,173,98,.6)}
+.light-wait .dot{background:var(--amber)}
+.light-paused .dot{background:var(--bad)}
+.light-ok{color:#bcd9b2;border-color:#2f4528;background:#18210f}
+.light-wait{color:#f0c784;border-color:#4a391c;background:#231b0f}
+.light-paused{color:#f3a499;border-color:#4d2620;background:#26130f}
+
+main{max-width:1280px;margin:0 auto;padding:20px 24px 90px}
+h2{font-size:11.5px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+h2:first-child{margin-top:0}
+
+/* top cards */
+.top{display:grid;grid-template-columns:1.05fr 1fr 1.35fr;gap:12px}
+.card{
+  background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+}
+.big{font-size:34px;font-weight:650;letter-spacing:-.6px;line-height:1.1}
+.big small{font-size:14px;font-weight:500;color:var(--amber);letter-spacing:0;margin-left:6px}
+.sub{color:var(--muted);font-size:12.5px;margin-top:6px}
+.sub b{color:var(--text);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;background:rgba(224,160,67,.12);color:var(--amber);font-size:12px;font-weight:600}
+.deliv-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.deliv-text{font-size:14px;font-weight:600}
+.btn{
+  cursor:pointer;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:600;border:1px solid var(--line2);
+  background:var(--panel2);transition:.15s;
+}
+.btn:hover{border-color:#6a5843;background:#2a241e}
+.btn.primary{background:linear-gradient(180deg,var(--amber),var(--amber2));color:#1d1408;border-color:#c98d34}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:#f0a59a;border-color:#57302a}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.small{padding:4px 11px;font-size:12px;border-radius:9px}
+.deliv-h{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.deliv-status{font-size:14.5px;font-weight:600;margin-top:10px}
+.deliv-how{color:var(--muted);font-size:12.5px;margin-top:8px;line-height:1.55}
+
+/* tabs */
+.tabs{display:flex;gap:4px;margin-left:18px}
+.tab{
+  cursor:pointer;border:1px solid transparent;background:none;border-radius:9px;padding:5px 14px;
+  font-size:13.5px;font-weight:600;color:var(--muted);
+}
+.tab:hover{color:var(--text);background:var(--panel2)}
+.tab.on{color:var(--text);background:var(--panel2);border-color:var(--line2)}
+.view{display:none}
+.view.on{display:block}
+
+/* settings */
+.set{max-width:860px}
+.set .card{margin-bottom:12px}
+.set h3{margin:0 0 4px;font-size:15.5px}
+.set p.help{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+.path{
+  padding:9px 12px;border-radius:10px;background:#0c0b09;border:1px solid var(--line);font-size:13px;word-break:break-all;
+}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px;font-size:12.5px}
+.badge{padding:2px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.badge.good{color:#bcd9b2;border-color:#2f4528;background:#18210f}
+.badge.warn{color:#f3a499;border-color:#4d2620;background:#26130f}
+.set .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.set .search{max-width:none}
+.opt{display:flex;gap:10px;align-items:flex-start;cursor:pointer;user-select:none}
+.opt input{accent-color:var(--amber);margin-top:3px;width:16px;height:16px;flex:none}
+.opt b{display:block;font-size:14px}
+.opt span{color:var(--muted);font-size:12.5px}
+
+/* classes */
+.classes{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.cls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.cls .t{display:flex;justify-content:space-between;align-items:baseline}
+.cls .n{font-weight:600}
+.cls .r{color:var(--amber);font-weight:700;font-size:15px}
+.bar{height:6px;border-radius:99px;background:#2b251f;margin:8px 0 5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber2),var(--amber))}
+.cls .s{font-size:11.5px;color:var(--muted)}
+
+/* filters */
+.filters{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.search{
+  flex:1;min-width:200px;max-width:340px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);font:inherit;outline:none;
+}
+.search:focus{border-color:var(--amber2)}
+.select{
+  appearance:none;-webkit-appearance:none;cursor:pointer;min-width:190px;padding:8px 36px 8px 13px;border-radius:10px;
+  border:1px solid var(--line2);color:var(--text);font:inherit;font-weight:600;outline:none;
+  background:var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23e0a043' stroke-width='1.8' fill='none'/%3E%3C/svg%3E") no-repeat right 13px center;
+}
+.select:focus{border-color:var(--amber2)}
+.select option{background:#1d1915;color:var(--text)}
+.slot{margin-top:18px}
+.slot-h{display:flex;align-items:baseline;gap:10px;margin:0 2px 8px}
+.slot-h h3{margin:0;font-size:15px;font-weight:650;letter-spacing:.2px}
+.slot-h span{font-size:12px;color:var(--faint)}
+.check{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;margin-left:10px;user-select:none}
+.check input{accent-color:var(--amber)}
+
+/* item list */
+.list{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.row{
+  display:grid;grid-template-columns:minmax(240px,2.6fr) 120px 110px minmax(170px,1.4fr) 104px;
+  align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line);transition:background .12s;
+}
+.row:first-child{border-top:none}
+.row:hover{background:#201c18}
+.row.head{background:var(--panel2);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint);padding:8px 16px}
+.row.head span{cursor:pointer;user-select:none}
+.row.head span:hover{color:var(--text)}
+.row.head span.sorted{color:var(--amber)}
+.iname{font-weight:600}
+.price{font-weight:700;color:var(--amber)}
+.price.free{color:var(--muted);font-weight:500}
+.state{font-size:12.5px}
+.k-available{color:#bcd9b2}
+.k-bought{color:#a9c3e6}
+.k-owned{color:var(--muted)}
+.k-poor,.k-locked{color:#d2a978}
+.k-hidden{color:var(--faint)}
+.row.dim .iname,.row.dim .price{opacity:.55}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.count{font-size:12px;color:var(--muted);margin:8px 2px 0}
+
+/* activity */
+.log{
+  max-height:210px;overflow:auto;padding:10px 14px;border-radius:12px;background:#0c0b09;border:1px solid var(--line);
+  font-size:12px;color:#b9afa3;white-space:pre-wrap;
+}
+
+/* banner, modal, toast */
+.banner{
+  display:none;padding:11px 14px;border-radius:12px;margin-bottom:16px;font-size:13px;
+  background:linear-gradient(90deg,rgba(212,96,79,.15),rgba(212,96,79,.03));border:1px solid #5a2c25;color:#f2b2a8;
+}
+.banner.show{display:block}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50}
+.mask.show{display:flex}
+.dlg{width:min(440px,92vw);background:var(--panel2);border:1px solid var(--line2);border-radius:16px;padding:20px 22px;box-shadow:0 24px 60px -20px #000}
+.dlg h3{margin:0 0 8px;font-size:17px}
+.dlg p{margin:0 0 6px;color:var(--muted)}
+.dlg p b{color:var(--text)}
+.dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;z-index:60;
+  padding:10px 16px;border-radius:12px;background:#2a241e;border:1px solid var(--line2);font-size:13px;max-width:80vw;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:#6a332b;color:#f3b0a6}
+
+@media (max-width:980px){
+  .top{grid-template-columns:1fr 1fr}.top .card:last-child{grid-column:1/-1}
+  .classes{grid-template-columns:repeat(3,1fr)}
+  .row{grid-template-columns:minmax(180px,2fr) 96px 90px minmax(120px,1.2fr) 96px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="glyph">WB</div>War Bonds <small>for BF1 Bot Mod</small></div>
+  <nav class="tabs">
+    <button class="tab" data-tab="shop">Shop</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="chip" id="hdrPlayer">…</div>
+  <div class="chip" id="hdrDeliv"><span class="dot"></span><span>…</span></div>
+</header>
+
+<main>
+  <div class="banner" id="banner"></div>
+
+  <div class="view" id="view-shop">
+  <h2>Overview</h2>
+  <div class="top">
+    <div class="card">
+      <div class="big" id="bonds">–<small>War Bonds</small></div>
+      <div class="sub" id="bondsSub"></div>
+    </div>
+    <div class="card">
+      <div class="big" id="rank">–<small>Rank</small></div>
+      <div class="sub" id="rankSub"></div>
+    </div>
+    <div class="card">
+      <div class="deliv-row">
+        <div class="deliv-h">Your items in game</div>
+        <div class="chip" id="delivChip"><span class="dot"></span><span>…</span></div>
+        <div class="spacer"></div>
+        <button class="btn" id="delivBtn">Stop</button>
+      </div>
+      <div class="deliv-status" id="delivText"></div>
+      <div class="deliv-how" id="delivHow">The game doesn't remember War Bonds purchases on its own, so War Bonds adds
+        them while you play. Just open War Bonds before or during a match: it starts by itself, keeps working if you
+        close this window, and stops after you quit Battlefield&nbsp;1.</div>
+    </div>
+  </div>
+
+  <h2>Class ranks</h2>
+  <div class="classes" id="classes"></div>
+
+  <h2>Shop</h2>
+  <div class="filters">
+    <div class="frow">
+      <select class="select" id="cls" title="Class"></select>
+      <input class="search" id="q" placeholder="Search items…" autocomplete="off" spellcheck="false">
+      <label class="check"><input type="checkbox" id="showOwned" checked> Show bought and owned items</label>
+    </div>
+  </div>
+  <div id="sections"></div>
+  <div class="count" id="count"></div>
+  </div>
+
+  <div class="view set" id="view-settings">
+    <h2>Settings</h2>
+    <div class="card">
+      <h3>Battlefield 1 folder</h3>
+      <p class="help">Where the game is installed: the folder that holds BF1OFFLINE.exe and the bot mod. War Bonds
+        normally finds it by itself. Choose it here if you installed the game somewhere unusual or have more than
+        one copy.</p>
+      <div class="path mono" id="gdPath">…</div>
+      <div class="badges" id="gdBadges"></div>
+      <div class="acts">
+        <button class="btn primary" id="gdBrowse">Choose folder…</button>
+        <button class="btn" id="gdAuto">Find automatically</button>
+      </div>
+      <div class="acts">
+        <input class="search mono" id="gdText" placeholder="Or paste a folder path, e.g. D:\Games\Battlefield 1"
+               autocomplete="off" spellcheck="false">
+        <button class="btn" id="gdUse">Use this path</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Shop</h3>
+      <label class="opt" style="margin-top:8px">
+        <input type="checkbox" id="showHidden">
+        <div><b>Show hidden variants</b>
+          <span>Some weapons have extra versions that the game's own menu never shows. Turn this on to see them
+            listed in the shop. They can't be bought yet, because it isn't known whether they work in a match.</span></div>
+      </label>
+      <label class="opt" style="margin-top:14px">
+        <input type="checkbox" id="refunds">
+        <div><b>Allow refunds</b>
+          <span>Adds a Refund button to items you've bought, which gives back their War Bonds. Off by default, so
+            every purchase is a real choice, like in the original game. Turning it off doesn't change anything you
+            already own.</span></div>
+      </label>
+    </div>
+    <div class="card">
+      <h3>Delivery activity</h3>
+      <p class="help">What War Bonds did in the game recently. Useful if an item doesn't show up in your loadout.</p>
+      <div class="log mono" id="log">No activity yet.</div>
+    </div>
+  </div>
+</main>
+
+<div class="mask" id="mask">
+  <div class="dlg">
+    <h3 id="dlgTitle"></h3>
+    <div id="dlgBody"></div>
+    <div class="acts"><button class="btn" id="dlgNo">Cancel</button><button class="btn primary" id="dlgYes">OK</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const TOKEN = new URLSearchParams(location.hash.slice(1)).get("t") || "";
+const $ = id => document.getElementById(id);
+const CLASSES = [["assault","Assault"],["medic","Medic"],["support","Support"],["scout","Scout"],
+                 ["tanker","Tanker"],["pilot","Pilot"],["any","All classes"]];
+const SLOTS = ["primary","sidearm","gadget","grenade","melee","vehicle"];
+const ORDER = {available:0, poor:1, locked:2, bought:3, owned:4, hidden:5};
+const ui = {cls: localStorage.getItem("wb.cls") || "assault", q:"", owned:true,
+            hidden: localStorage.getItem("wb.hidden") === "1", sort:"status", rev:false};
+let data = null, lastJson = "", busy = false;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const num = n => Number(n).toLocaleString("en-US");
+
+async function api(path, body){
+  const opt = {headers:{"X-WB-Token":TOKEN}};
+  if (body !== undefined){ opt.method = "POST"; opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+  const r = await fetch(path, opt);
+  let j = {};
+  try { j = await r.json(); } catch(e) {}
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+
+function toast(msg, err){
+  const t = $("toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast" + (err ? " err" : ""), 3600);
+}
+
+function confirmBox(title, html, yes){
+  return new Promise(res => {
+    $("dlgTitle").textContent = title; $("dlgBody").innerHTML = html; $("dlgYes").textContent = yes;
+    $("mask").classList.add("show"); $("dlgYes").focus();
+    const done = v => { $("mask").classList.remove("show"); $("dlgYes").onclick = $("dlgNo").onclick = null; document.onkeydown = null; res(v); };
+    $("dlgYes").onclick = () => done(true); $("dlgNo").onclick = () => done(false);
+    document.onkeydown = e => { if (e.key === "Escape") done(false); if (e.key === "Enter") done(true); };
+  });
+}
+
+function setLight(el, light, text){
+  el.className = "chip light-" + light;
+  el.querySelector("span:last-child").textContent = text;
+}
+
+function render(){
+  const d = data;
+  $("banner").classList.toggle("show", !!d.error);
+  $("banner").textContent = d.error || "";
+  if (!d.error){
+    const p = d.profile;
+    $("hdrPlayer").textContent = p.name + " · rank " + p.rank;
+    $("bonds").innerHTML = num(p.available) + "<small>War Bonds</small>";
+    $("bondsSub").innerHTML = `Earned <b>${num(p.earned)}</b> · spent <b>${num(p.spent)}</b>`;
+    $("rank").innerHTML = p.rank + "<small>Rank</small>";
+    $("rankSub").innerHTML = p.next_bonus
+      ? `Next rank-up pays <span class="pill">+${num(p.next_bonus)}</span>`
+      : `No War Bonds after rank 70`;
+    $("classes").innerHTML = d.classes.map(c => {
+      const pct = c.to ? Math.max(0, Math.min(100, (c.score - c.from) / (c.to - c.from) * 100)) : 100;
+      return `<div class="cls"><div class="t"><span class="n">${cap(c.key)}</span><span class="r">${c.rank}</span></div>
+        <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+        <div class="s">${c.to ? num(c.score) + " / " + num(c.to) : "Top rank"}</div></div>`;
+    }).join("");
+  }
+  const dv = d.delivery || {light:"off", text:"", running:false};
+  const on = !!dv.running;
+  const short = !on ? "Off" : dv.light === "ok" ? "In game" : dv.light === "paused" ? "Paused" : "Waiting";
+  setLight($("hdrDeliv"), on ? dv.light : "off", "Items: " + short.toLowerCase());
+  setLight($("delivChip"), on ? dv.light : "off", short);
+  $("delivText").textContent = on ? dv.text : dv.paused_by_you
+    ? "Stopped. Your purchases are saved, but they won't appear in the game until you press Start."
+    : "Starting…";
+  const b = $("delivBtn");
+  b.textContent = on ? "Stop" : "Start";
+  b.className = "btn " + (on ? "" : "primary");
+  b.title = on ? "Stop adding your items to the game (they come back when you press Start)" : "Add your items to the game";
+  renderSettings(d.settings || {});
+  $("refunds").checked = !!(d.settings && d.settings.refunds);
+  const lg = $("log"), atEnd = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 4;
+  lg.textContent = (d.log && d.log.length) ? d.log.join("\n") : "No activity yet.";
+  if (atEnd) lg.scrollTop = lg.scrollHeight;
+  renderList();
+}
+
+function renderSettings(st){
+  $("gdPath").textContent = st.game_dir || "Not found";
+  const badges = [];
+  if (st.found) badges.push(`<span class="badge">${st.chosen ? "Chosen by you" : "Found automatically"}</span>`);
+  if (st.found && st.supported) badges.push(`<span class="badge good">${esc(st.note)}</span>`);
+  else if (st.note) badges.push(`<span class="badge warn">${esc(st.note)}</span>`);
+  $("gdBadges").innerHTML = badges.join("");
+  $("gdAuto").style.display = st.chosen ? "" : "none";
+}
+
+function showTab(t){
+  if (!["shop","settings"].includes(t)) t = "shop";
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + t));
+  localStorage.setItem("wb.tab", t);
+  if (t === "settings"){ const lg = $("log"); lg.scrollTop = lg.scrollHeight; }
+}
+
+function renderList(){
+  const box = $("sections");
+  if (!data || !data.items) { box.innerHTML = ""; $("count").textContent = ""; return; }
+  const q = ui.q.trim().toLowerCase();
+  const rows = data.items.filter(it => it.cls === ui.cls &&
+    (!q || it.name.toLowerCase().includes(q)) &&
+    (ui.owned || (it.kind !== "bought" && it.kind !== "owned")) && (ui.hidden || it.kind !== "hidden"));
+  const by = {
+    name: r => r.name.toLowerCase(), price: r => String(r.price).padStart(5, "0") + r.name,
+    rank: r => String(r.rank).padStart(3, "0") + r.name,
+    status: r => ORDER[r.kind] + String(r.rank).padStart(3, "0") + r.name,
+  }[ui.sort];
+  rows.sort((a, b) => (by(a) < by(b) ? -1 : by(a) > by(b) ? 1 : 0) * (ui.rev ? -1 : 1));
+  const col = (k, t) => `<span data-s="${k}" class="${ui.sort===k?"sorted":""}">${t}${ui.sort===k?(ui.rev?" ↓":" ↑"):""}</span>`;
+  const head = `<div class="row head">${col("name","Item")}${col("rank","Class rank")}${col("price","War Bonds")}${col("status","Status")}<span></span></div>`;
+  const line = it => {
+    let act = "";
+    if (it.kind === "available") act = `<button class="btn primary small" data-buy="${it.index}">Buy</button>`;
+    else if (it.kind === "bought" && data.settings && data.settings.refunds) act = `<button class="btn small" data-refund="${it.index}">Refund</button>`;
+    const st = it.kind === "poor" ? "Not enough War Bonds" :
+               it.kind === "owned" ? "Owned (default)" : it.kind === "hidden" ? "Hidden (not in the game's menu)" : cap(it.status);
+    return `<div class="row${["owned","hidden"].includes(it.kind)?" dim":""}">
+      <div class="iname">${esc(it.name)}</div>
+      <div class="muted">${it.rank ? "Rank " + it.rank : "–"}</div>
+      <div class="price">${num(it.price)}</div>
+      <div class="state k-${it.kind}">${esc(st)}</div>
+      <div style="text-align:right">${act}</div></div>`;
+  };
+  const html = SLOTS.map(slot => {
+    const list = rows.filter(r => r.slot === slot);
+    if (!list.length) return "";
+    return `<section class="slot"><div class="slot-h"><h3>${cap(slot)}</h3><span>${list.length} item${list.length===1?"":"s"}</span></div>
+      <div class="list">${head}${list.map(line).join("")}</div></section>`;
+  }).join("");
+  box.innerHTML = html || `<div class="list"><div class="empty">No items match.</div></div>`;
+  const total = data.items.filter(it => it.cls === ui.cls).length;
+  $("count").textContent = rows.length + " of " + total + " " + (ui.cls === "any" ? "items for all classes" : cap(ui.cls) + " items");
+  box.querySelectorAll(".row.head [data-s]").forEach(h => h.onclick = () => {
+    ui.rev = ui.sort === h.dataset.s ? !ui.rev : false; ui.sort = h.dataset.s; renderList(); });
+  box.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => buy(+b.dataset.buy));
+  box.querySelectorAll("[data-refund]").forEach(b => b.onclick = () => refund(+b.dataset.refund));
+}
+
+const item = i => data.items.find(x => x.index === i);
+
+async function act(path, body){
+  if (busy) return; busy = true;
+  try { const r = await api(path, body); toast(r.ok || "Done."); }
+  catch (e) { toast(e.message, true); }
+  finally { busy = false; poll(); }
+}
+
+async function buy(i){
+  const it = item(i); if (!it) return;
+  const left = data.profile.available - it.price;
+  const dv = data.delivery || {};
+  const note = dv.running ? "It appears in your loadout within a few seconds (in a match, from your next spawn screen)."
+                          : "Your items are stopped: press Start at the top to get it in the game.";
+  if (await confirmBox("Buy " + it.name + "?",
+      `<p>Costs <b>${num(it.price)} War Bonds</b>. You will have <b>${num(left)}</b> left.</p><p>${note}</p>` +
+      (data.settings && data.settings.refunds ? "" : "<p>Refunds are off, so this can't be undone.</p>"), "Buy"))
+    act("/api/buy", {index:i});
+}
+
+async function refund(i){
+  const it = item(i); if (!it) return;
+  const note = (data.delivery || {}).running ? "<p>It stays usable until the next round or match.</p>" : "";
+  if (await confirmBox("Refund " + it.name + "?", `<p>You get <b>${num(it.price)} War Bonds</b> back.</p>${note}`, "Refund"))
+    act("/api/refund", {index:i});
+}
+
+$("delivBtn").onclick = () => act((data && data.delivery && data.delivery.running) ? "/api/delivery/stop" : "/api/delivery/start", {});
+$("refunds").onchange = e => act("/api/refunds", {on: e.target.checked});
+$("gdBrowse").onclick = () => act("/api/gamedir", {path:"browse"});
+$("gdAuto").onclick = () => act("/api/gamedir", {path:null});
+$("gdUse").onclick = () => { const v = $("gdText").value.trim().replace(/^"|"$/g, "");
+  if (v) act("/api/gamedir", {path:v}).then(() => { $("gdText").value = ""; }); };
+$("gdText").onkeydown = e => { if (e.key === "Enter") $("gdUse").click(); };
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+showTab(localStorage.getItem("wb.tab") || "shop");
+$("q").oninput = e => { ui.q = e.target.value; renderList(); };
+$("showOwned").onchange = e => { ui.owned = e.target.checked; renderList(); };
+$("showHidden").checked = ui.hidden;
+$("showHidden").onchange = e => { ui.hidden = e.target.checked; localStorage.setItem("wb.hidden", ui.hidden ? "1" : "0"); renderList(); };
+$("cls").innerHTML = CLASSES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+$("cls").value = ui.cls;
+$("cls").onchange = e => { ui.cls = e.target.value; localStorage.setItem("wb.cls", ui.cls); renderList(); };
+
+async function poll(){
+  try {
+    const r = await fetch("/api/state", {headers:{"X-WB-Token":TOKEN}, cache:"no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const txt = await r.text();
+    if (txt !== lastJson){ lastJson = txt; data = JSON.parse(txt); render(); }
+  } catch (e) {
+    $("banner").textContent = "Lost contact with War Bonds. Close this window and open it again.";
+    $("banner").classList.add("show");
+  }
+}
+poll();
+setInterval(poll, 2000);
+</script>
+</body>
+</html>

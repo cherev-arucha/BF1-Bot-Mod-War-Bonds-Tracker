@@ -23,8 +23,9 @@ the game without the app always returns to your real unlocks. Requires `UnlockAl
 - `docs/` – `findings.md`: every confirmed address, memory layout and test result.
 - `research/` – the read-only investigation scripts, plus `setflag.py` / `setflag_list.py`,
   which switch a single flag on or off with safety checks.
-- `warbonds/` – the app: `bank`, `shop`, `delivery`, `app` (the window), `paths` (game folder and file
-  fingerprints), `catalogue_map` (builds the store list).
+- `warbonds/` – the app: `bank`, `shop`, `delivery`, `service` (background delivery), `web` + `ui/index.html`
+  (the window), `paths` (game folder and file fingerprints), `catalogue_map` (builds the store list). `app` is the
+  older tkinter window, kept for now.
 - `tools/make_release.py` – builds `dist/WarBonds-<date>.zip` for players (app, store data, launcher,
   `PLAYER GUIDE.md`; no research tools, purchases or settings).
 - `tools/perf_report.py` – match performance from the mod's own runtime log (read-only): game speed, server
@@ -36,12 +37,23 @@ the game without the app always returns to your real unlocks. Requires `UnlockAl
 
 Python 3.9 or newer, standard library only.
 
-**The window:** double-click `War Bonds.bat` (or run `python -m warbonds.app`). Things still to check in game are in
-`docs/next_session_checks.md`. It shows your War Bonds and class
-ranks (refreshed every 5 s, so rank-ups appear after a match), the shop with class/slot filters and search
-(double-click or Buy to purchase, Refund to undo), and a Delivery switch that runs the watcher described below
-with a live status light and log. Add `--deliver` to start delivery when the window opens. Only one watcher can
-run at a time, whether in the window or a terminal.
+**The window:** double-click `War Bonds.bat` (runs `pythonw -m warbonds.web`). A small web server on 127.0.0.1
+serves `warbonds/ui/index.html` to an Edge app window (Edge's engine ships with Windows 11; without Edge it opens in
+the default browser). The server accepts only `Host: 127.0.0.1:<port>` and API calls carrying a random token that
+only the window's address holds. It has two tabs. **Shop**: your War Bonds, rank and class ranks (refreshed every 2 s), the
+delivery status with a Stop/Start button, and the shop for one class at a time (six classes plus "All classes" for
+items any class can use) in sections per slot, with search and sortable columns (Buy and Refund ask first).
+**Settings**: the Battlefield 1 folder (found automatically, or chosen with a folder picker or a pasted path; saved in
+`data/settings.json` and used ahead of automatic detection), the hidden-variants switch, **Allow refunds** (off by default; `refunds` in
+`data/settings.json`, also enforced by `shop.refund` for the terminal), and the delivery activity log. The server stops about 20 s after the window closes.
+
+**Delivery runs for one game session**, in the background rather than in the window: `pythonw -m warbonds.service`
+runs the watcher described below with no window. The window starts it when it opens (and again within 15 s if it
+ends while the window is open). It keeps running after the window closes and ends by itself after the game closes,
+or 30 s after the window closes if the game never started. Nothing runs at Windows startup. Stop in the window
+ends it (a named event) and keeps it off until Start. It reports to `data/delivery_status.json` and
+`data/delivery.log`. Only one watcher can run at a time, whether the service, the
+old window or a terminal. Things still to check in game are in `docs/next_session_checks.md`.
 
 The same things from a terminal, from this folder:
 

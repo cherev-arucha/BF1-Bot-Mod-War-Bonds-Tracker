@@ -19,8 +19,10 @@ Written 2026-12-03. Tick items off (or note what happened) as you go.
 
 - [ ] Close any old terminal watchers (`python -m warbonds.delivery --watch`). They run older code that does not
       know about the "one watcher at a time" guard.
-- [ ] Open the app (`War Bonds.bat`) and press **Start delivery**. The light turns amber ("waiting for the game"),
-      then green in a match ("your list + 2 server copies").
+- [ ] Close the old War Bonds window if it is open, then open `War Bonds.bat`. Delivery starts by itself: the
+      light turns amber ("Waiting for Battlefield 1 to start"), then green in a match ("ready to use in this match").
+- [ ] Close the War Bonds window mid-match: items stay. Quit the game: Settings → Delivery activity (after reopening)
+      shows "Battlefield 1 closed; delivery finished for this session." and nothing War Bonds is left running.
 - [ ] Check the header: rank, War Bonds (460 at rank 8 with the Storm bought), class-rank progress.
 
 ## Delivery of other item types (only weapons tested so far)

@@ -228,18 +228,26 @@ class LogTail:
         self.offset = 0
         self.latest: int | None = None
 
+    CHUNK = 8 << 20   # the log grows past 100 MB per session: read it in pieces, never whole
+
     def poll(self) -> int | None:
         """Returns the latest logged player address (or None if none yet)."""
         try:
             with open(self.path, "rb") as f:
-                f.seek(self.offset)
-                data = f.read()
+                while True:
+                    f.seek(self.offset)
+                    data = f.read(self.CHUNK)
+                    cut = data.rfind(b"\n") + 1  # only complete lines
+                    if cut == 0:
+                        break
+                    self.offset += cut
+                    if b"human_native_client_binding" in data:
+                        for m in BINDING_RE.finditer(data[:cut].decode("utf-8", "replace")):
+                            self.latest = int(m.group(1), 16)
+                    if len(data) < self.CHUNK:
+                        break
         except FileNotFoundError:
-            return self.latest
-        cut = data.rfind(b"\n") + 1  # only complete lines
-        self.offset += cut
-        for m in BINDING_RE.finditer(data[:cut].decode("utf-8", "replace")):
-            self.latest = int(m.group(1), 16)
+            pass
         return self.latest
 
 
@@ -269,6 +277,8 @@ class Deliverer:
         self.hot_regions: set = set()      # heap blocks where server copies were last found
         self.wanted: dict[int, str] = {}
         self.verified: set = set()         # flag indexes checked against the live map
+        self._identity: tuple | None = None    # (database mtime, identity): re-read only when the database changes
+        self._wanted_key: tuple | None = None  # (identity, purchases mtime)
 
     # --- setup -------------------------------------------------------------------------------
     def attach(self) -> bool:
@@ -295,9 +305,22 @@ class Deliverer:
             self.game.close()
         self.game, self.log, self.player, self.lists = None, None, None, []
 
+    @staticmethod
+    def _mtime(p: Path) -> float:
+        try:
+            return p.stat().st_mtime
+        except FileNotFoundError:
+            return 0.0
+
     def load_purchases(self):
-        profile = bank.read_profile(bank.default_db_path())
-        self.wanted = load_wanted(profile.identity)
+        # called every second in game: re-read the database and purchases only when they change
+        db = bank.default_db_path()
+        db_m = self._mtime(db)
+        if self._identity is None or self._identity[0] != db_m:
+            self._identity = (db_m, bank.read_profile(db).identity)
+        key = (self._identity[1], self._mtime(bank.PURCHASES_FILE))
+        if key != self._wanted_key:
+            self.wanted, self._wanted_key = load_wanted(key[0]), key
         new = set(self.wanted) - self.verified
         if new:
             live = self.game.live_map()
@@ -453,12 +476,25 @@ _k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 _k32.CreateMutexW.restype = wt.HANDLE
 _k32.CreateMutexW.argtypes = [ctypes.c_void_p, wt.BOOL, wt.LPCWSTR]
 _k32.CloseHandle.argtypes = [wt.HANDLE]
+_k32.OpenMutexW.restype = wt.HANDLE
+_k32.OpenMutexW.argtypes = [wt.DWORD, wt.BOOL, wt.LPCWSTR]
 ERROR_ALREADY_EXISTS = 183
+MUTEX_NAME = "Local\\WarBondsDeliveryWatcher"
+SYNCHRONIZE = 0x00100000
+
+
+def is_running() -> bool:
+    """True if a delivery watcher (background service, window or terminal) is running."""
+    h = _k32.OpenMutexW(SYNCHRONIZE, False, MUTEX_NAME)
+    if h:
+        _k32.CloseHandle(h)
+        return True
+    return False
 
 
 def single_instance():
     """Only one watcher may run at a time (terminal or app). Returns a handle to close when done."""
-    h = _k32.CreateMutexW(None, False, "Local\WarBondsDeliveryWatcher")
+    h = _k32.CreateMutexW(None, False, MUTEX_NAME)
     if ctypes.get_last_error() == ERROR_ALREADY_EXISTS:
         _k32.CloseHandle(h)
         raise AlreadyRunning("another delivery watcher is already running (close it first)")
@@ -466,9 +502,10 @@ def single_instance():
 
 
 def watch(interval: float = 1.0, rescan_every: float = 60.0, retry_after=(15.0, 45.0),
-          say=print, stop: threading.Event | None = None, on_status=None):
+          say=print, stop: threading.Event | None = None, on_status=None, idle_interval: float = 1.0):
     """Keep purchases on until stop is set (or Ctrl+C). say() gets log lines; on_status() gets the current
-    state: "game not running", "no purchases", "ok", "player gone; ...", "waiting: ..."."""
+    state: "game not running", "no purchases", "ok", "player gone; ...", "waiting: ...".
+    idle_interval: seconds between checks while the game is not running (the background service uses more)."""
     stop = stop or threading.Event()
     mutex = single_instance()
     say("Keeping your purchases on while you play." + ("" if on_status else " Ctrl+C to stop."))
@@ -501,7 +538,7 @@ def watch(interval: float = 1.0, rescan_every: float = 60.0, retry_after=(15.0, 
             if status not in ("ok", last_status):
                 say(time.strftime("%H:%M:%S") + " " + status)
             last_status = status
-            stop.wait(interval)
+            stop.wait(idle_interval if status == "game not running" else interval)
     finally:
         d.detach()
         _k32.CloseHandle(mutex)
