@@ -1,10 +1,9 @@
 # War Bonds App (prototype)
 
-A companion to the BF1 BOT mod's config console that brings back War Bonds offline:
-earn them by ranking up, spend them on individual weapons and gadgets, and have the game
-treat bought items as owned. Built to be proposed to the mod author for general use.
+A companion to the BF1 BOT mod's config console that makes War Bond earning and progression functional offline.
+Since War Bonds are governed by EA's own servers, this mimics the system offline with an app that calculates War Bonds and has an interface for purcahses. The app then pushes your data to the game, unlocking them for standard use. Built to be proposed to the mod author for general use.
 
-Status: **research complete for weapons; app not built yet.** See `docs/findings.md`.
+The app current works as a .bat file that needs to be active at all time during play.
 
 ## How it will work
 
@@ -15,7 +14,7 @@ Status: **research complete for weapons; app not built yet.** See `docs/findings
 | **Delivery** | Switches purchased items' ownership flags on in the running game, for the menu player and for each match (client list + two server copies) | Live game memory; triggered by the mod's `human_native_client_binding` log line |
 
 Purchases are stored in the app's own file. Nothing is written to the game's save, so restarting
-the game without the app always returns to your real unlocks. Requires `UnlockAll=0`.
+the game without the app temporarily relocks bought items. Requires `UnlockAll=0` in the original config console.
 
 ## Folders
 
@@ -35,14 +34,14 @@ the game without the app always returns to your real unlocks. Requires `UnlockAl
 
 ## Running the app
 
-Python 3.9 or newer, standard library only.
+Python 3.9 or newer, standard library only. In future this will be replaced as an .exe file that does not require Python to be installed.
 
 **The window:** double-click `War Bonds.bat` (runs `pythonw -m warbonds.web`). A small web server on 127.0.0.1
 serves `warbonds/ui/index.html` to an Edge app window (Edge's engine ships with Windows 11; without Edge it opens in
 the default browser). The server accepts only `Host: 127.0.0.1:<port>` and API calls carrying a random token that
 only the window's address holds. It has two tabs. **Shop**: your War Bonds, rank and class ranks (refreshed every 2 s), the
 delivery status with a Stop/Start button, and the shop for one class at a time (six classes plus "All classes" for
-items any class can use) in sections per slot, with search and sortable columns (Buy and Refund ask first).
+items any class can use) in sections per slot, with search and sortable columns.
 **Settings**: the Battlefield 1 folder (found automatically, or chosen with a folder picker or a pasted path; saved in
 `data/settings.json` and used ahead of automatic detection), the hidden-variants switch, **Allow refunds** (off by default; `refunds` in
 `data/settings.json`, also enforced by `shop.refund` for the terminal), and the delivery activity log. The server stops about 20 s after the window closes.
@@ -90,7 +89,7 @@ python -m warbonds.delivery --watch
 It checks the mod's log every second, switches purchased items on in your own list as soon as a new
 player object appears (menu, match load, new round), then in the two server copies the match uses to
 validate spawns. The first search for the server copies in a session takes ~25 s; later ones usually
-take under a second. `python -m warbonds.delivery` alone is a dry run; `--apply` delivers once.
+take under a second. `python -m warbonds.delivery` alone is a dry run; `--apply` delivers once. The app will automatically stop sending data to the game after the game is exited.
 
 ## Running the research scripts
 
