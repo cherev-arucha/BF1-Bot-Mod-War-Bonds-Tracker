@@ -4,6 +4,8 @@ The War Bonds window starts it when it opens. It then runs delivery.watch() on i
 closed, and it ends by itself:
   - after the game closes (once it has seen the game running), or
   - if the game is not running and the War Bonds window has been closed (nothing to wait for).
+It also counts the expansion assignments the game doesn't count offline (warbonds/assignments.py): finished ones
+are switched on like purchases, and their progress is written to the save when the game closes.
 Nothing starts with Windows. Only one delivery runs at a time (the same lock as the old window and the terminal
 watcher).
 
@@ -27,7 +29,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import bank, delivery
+from . import assignments, bank, delivery
 
 DATA = bank.APP_DIR / "data"
 STATUS_FILE = DATA / "delivery_status.json"
@@ -184,11 +186,13 @@ def run() -> int:
     ev = _k32.CreateEventW(None, True, False, STOP_EVENT)
     state = {"key": None, "written": 0.0, "game_seen": False, "alone_since": None}
     started = time.time()
+    tracker = assignments.Tracker(say=log.say)   # expansion assignments: counted after each round (cheap)
 
     def on_status(status: str, lists: int) -> None:
         now = time.time()
         if ev and _k32.WaitForSingleObject(ev, 0) == 0:
             stop.set()
+        tracker.tick(status != "game not running")
         # one game session: end after the game closes, or when there is no game and no window to wait for
         if status != "game not running":
             state["game_seen"], state["alone_since"] = True, None

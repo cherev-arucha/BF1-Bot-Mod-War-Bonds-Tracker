@@ -61,7 +61,7 @@ h2:first-child{margin-top:0}
   background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:16px 18px;
 }
 .big{font-size:34px;font-weight:650;letter-spacing:-.6px;line-height:1.1}
-.big small{font-size:14px;font-weight:500;color:var(--amber);letter-spacing:0;margin-left:6px}
+.big small{font-size:14px;font-weight:500;color:var(--amber);letter-spacing:0;margin-right:6px}
 .sub{color:var(--muted);font-size:12.5px;margin-top:6px}
 .sub b{color:var(--text);font-weight:600}
 .pill{display:inline-block;padding:1px 8px;border-radius:999px;background:rgba(224,160,67,.12);color:var(--amber);font-size:12px;font-weight:600}
@@ -110,6 +110,25 @@ h2:first-child{margin-top:0}
 .opt input{accent-color:var(--amber);margin-top:3px;width:16px;height:16px;flex:none}
 .opt b{display:block;font-size:14px}
 .opt span{color:var(--muted);font-size:12.5px}
+
+/* expansion assignments */
+.asg-head{display:flex;align-items:baseline;gap:12px;margin:26px 0 10px}
+.asg-head.first{margin-top:0}
+.asg-intro{color:var(--muted);font-size:12.5px;line-height:1.55;max-width:860px;margin:0 0 14px}
+.asg-head h2{margin:0}
+.asg-head span{color:var(--faint);font-size:12px}
+.asg-head .check{margin-left:auto}
+.asgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.asg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.asg.done{border-color:#2f4528;background:#141b10}
+.asg .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+.asg .tag{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.asg.done .tag{color:#bcd9b2}
+.asg .g{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.asg .g .row2{display:flex;justify-content:space-between;gap:8px}
+.asg .g b{color:var(--text);font-weight:600;white-space:nowrap}
+.asg .bar{margin:5px 0 0}
+.asg-more{margin-top:8px;color:var(--faint);font-size:12px}
 
 /* classes */
 .classes{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
@@ -205,7 +224,8 @@ h2:first-child{margin-top:0}
 <header>
   <div class="brand"><div class="glyph">WB</div>War Bonds <small>for BF1 Bot Mod</small></div>
   <nav class="tabs">
-    <button class="tab" data-tab="shop">Shop</button>
+    <button class="tab" data-tab="shop">War Bonds Shop</button>
+    <button class="tab" data-tab="assignments">Assignments</button>
     <button class="tab" data-tab="settings">Settings</button>
   </nav>
   <div class="spacer"></div>
@@ -220,11 +240,11 @@ h2:first-child{margin-top:0}
   <h2>Overview</h2>
   <div class="top">
     <div class="card">
-      <div class="big" id="bonds">–<small>War Bonds</small></div>
+      <div class="big" id="bonds"><small>War Bonds</small>–</div>
       <div class="sub" id="bondsSub"></div>
     </div>
     <div class="card">
-      <div class="big" id="rank">–<small>Rank</small></div>
+      <div class="big" id="rank"><small>Rank</small>–</div>
       <div class="sub" id="rankSub"></div>
     </div>
     <div class="card">
@@ -254,6 +274,20 @@ h2:first-child{margin-top:0}
   </div>
   <div id="sections"></div>
   <div class="count" id="count"></div>
+  </div>
+
+  <div class="view" id="view-assignments">
+  <div class="asg-head first" id="asgHead">
+    <h2>Expansion assignments</h2>
+    <span id="asgNote"></span>
+    <label class="check"><input type="checkbox" id="asgAll"> Show all</label>
+  </div>
+    <p class="asg-intro">Offline, the game never counts the weapon assignments from the four expansions, so War Bonds
+      counts them while it's open, using the game's own goals. Progress updates after every round. A finished
+      assignment's weapon is switched on straight away; the game's own Assignments screen shows the progress the next
+      time you start Battlefield&nbsp;1.</p>
+  <div class="asgs" id="asgs"></div>
+  <div class="asg-more" id="asgMore"></div>
   </div>
 
   <div class="view set" id="view-settings">
@@ -317,7 +351,8 @@ const CLASSES = [["assault","Assault"],["medic","Medic"],["support","Support"],[
 const SLOTS = ["primary","sidearm","gadget","grenade","melee","vehicle"];
 const ORDER = {available:0, poor:1, locked:2, bought:3, owned:4, hidden:5};
 const ui = {cls: localStorage.getItem("wb.cls") || "assault", q:"", owned:true,
-            hidden: localStorage.getItem("wb.hidden") === "1", sort:"status", rev:false};
+            hidden: localStorage.getItem("wb.hidden") === "1", sort:"status", rev:false,
+            asgAll: localStorage.getItem("wb.asgAll") === "1"};
 let data = null, lastJson = "", busy = false;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -361,9 +396,9 @@ function render(){
   if (!d.error){
     const p = d.profile;
     $("hdrPlayer").textContent = p.name + " · rank " + p.rank;
-    $("bonds").innerHTML = num(p.available) + "<small>War Bonds</small>";
+    $("bonds").innerHTML = "<small>War Bonds</small>" + num(p.available);
     $("bondsSub").innerHTML = `Earned <b>${num(p.earned)}</b> · spent <b>${num(p.spent)}</b>`;
-    $("rank").innerHTML = p.rank + "<small>Rank</small>";
+    $("rank").innerHTML = "<small>Rank</small>" + p.rank;
     $("rankSub").innerHTML = p.next_bonus
       ? `Next rank-up pays <span class="pill">+${num(p.next_bonus)}</span>`
       : `No War Bonds after rank 70`;
@@ -386,12 +421,53 @@ function render(){
   b.textContent = on ? "Stop" : "Start";
   b.className = "btn " + (on ? "" : "primary");
   b.title = on ? "Stop adding your items to the game (they come back when you press Start)" : "Add your items to the game";
+  renderAssignments(d.assignments);
   renderSettings(d.settings || {});
   $("refunds").checked = !!(d.settings && d.settings.refunds);
   const lg = $("log"), atEnd = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 4;
   lg.textContent = (d.log && d.log.length) ? d.log.join("\n") : "No activity yet.";
   if (atEnd) lg.scrollTop = lg.scrollHeight;
   renderList();
+}
+
+// Expansion assignments: the game doesn't count them offline, so War Bonds does (after each round)
+function renderAssignments(a){
+  if (!(a && a.tracking)){
+    $("asgNote").textContent = ""; $("asgs").innerHTML = "";
+    $("asgMore").textContent = "Tracking starts the first time War Bonds' delivery runs (it starts when you open War Bonds).";
+    return;
+  }
+  const frac = x => Math.min(...x.goals.map(g => g.auto ? 1 : g.got / g.needed));
+  const best = x => Math.max(...x.goals.filter(g => !g.auto).map(g => g.got / g.needed), 0);
+  const active = a.list.filter(x => !x.done && !x.owned_before);
+  const started = active.filter(x => best(x) > 0).sort((p, q) => frac(q) - frac(p) || best(q) - best(p));
+  const all = ui.asgAll;
+  const list = all ? [...started, ...active.filter(x => best(x) === 0), ...a.list.filter(x => x.done || x.owned_before)]
+                   : started;
+  $("asgNote").textContent = `${started.length} in progress · ${a.list.filter(x => x.done).length} complete · counting since ${a.started}`;
+  $("asgs").innerHTML = list.map(x => {
+    const tag = x.done ? "Complete · unlocked" : x.owned_before ? "Already yours" : "In progress";
+    const goals = x.goals.map(g => {
+      const pct = g.auto ? (x.done ? 100 : 0) : Math.min(100, g.got / g.needed * 100);
+      const right = g.auto ? (x.done ? "done" : "done with the rest") : `${num(g.got)} / ${num(g.needed)}`;
+      return `<div class="g"><div class="row2"><span>${esc(g.text)}</span><b>${right}</b></div>
+        <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>`;
+    }).join("");
+    return `<div class="asg${x.done ? " done" : ""}"><div class="t"><span>${esc(x.name)}</span><span class="tag">${tag}</span></div>${goals}</div>`;
+  }).join("");
+  const hidden = a.list.length - list.length;
+  $("asgMore").textContent = !list.length && !all
+    ? "None started yet. Progress shows here after each round; tick Show all to see every assignment."
+    : hidden ? `${hidden} more not started or already done (Show all).` : "";
+  // pop-up when one is finished (not for ones already finished when the window opened)
+  const now = new Set(a.earned.map(e => e.code));
+  if (renderAssignments.seen) {
+    const fresh = a.earned.filter(e => !renderAssignments.seen.has(e.code));
+    if (fresh.length) toast(fresh.length === 1
+      ? `Assignment complete: ${fresh[0].name}. It's now in your loadout.`
+      : `Assignments complete: ${fresh.map(e => e.name).join(", ")}. Now in your loadout.`);
+  }
+  renderAssignments.seen = now;
 }
 
 function renderSettings(st){
@@ -405,7 +481,7 @@ function renderSettings(st){
 }
 
 function showTab(t){
-  if (!["shop","settings"].includes(t)) t = "shop";
+  if (!["shop","assignments","settings"].includes(t)) t = "shop";
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + t));
   localStorage.setItem("wb.tab", t);
@@ -494,6 +570,8 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.datas
 showTab(localStorage.getItem("wb.tab") || "shop");
 $("q").oninput = e => { ui.q = e.target.value; renderList(); };
 $("showOwned").onchange = e => { ui.owned = e.target.checked; renderList(); };
+$("asgAll").checked = ui.asgAll;
+$("asgAll").onchange = e => { ui.asgAll = e.target.checked; localStorage.setItem("wb.asgAll", ui.asgAll ? "1" : "0"); renderAssignments(data.assignments); };
 $("showHidden").checked = ui.hidden;
 $("showHidden").onchange = e => { ui.hidden = e.target.checked; localStorage.setItem("wb.hidden", ui.hidden ? "1" : "0"); renderList(); };
 $("cls").innerHTML = CLASSES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");

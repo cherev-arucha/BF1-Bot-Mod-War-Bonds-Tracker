@@ -151,6 +151,21 @@ Bots' log lines (`bots_equipment ... asset=Gameplay/Weapons/...`) show full asse
 - So the shop uses the community-documented thresholds (docs/class_rank_research.md); this is the one rule
   still not from game data.
 
+## 10. Expansion assignments are never counted offline (2026-12-09)
+
+- The awards JSON in memory defines all weapon assignments alike (criteria fields, `needed`, `CriteriaType_GLOBAL_
+  AllTimeTotal` / `CriteriaType_IAR_InARoundPersistent`, reward `UnlockGuid`); no license or ownership field.
+- During a match the game keeps a live stat table loaded from `native_stats` (entries of three float32: live value,
+  value at the start, value at the start). With 6 Automatico kills the general stat `c_wSMGB__kw_g` and the 2018
+  update assignment counter `c_xp5as01_wPri_as_kwa_g` both rose by 6; the Ribeyrolles counter `c_as01_wSMGB__kw_g`
+  stayed 37. Same with `UnlockAll=1`. So it is not ownership: expansion (`asNN`, `xp2`-`xp4`) counters are never
+  updated in a match.
+- The game awards an assignment only when it updates one of its counters in a match: counters written to the save
+  are shown on the Assignments screen and survive the session, but are never awarded (`<code>_00` stays 0).
+- The mod saves stats when a map unloads (`local_save_checkpoint source=native_level_unload`), i.e. after each round.
+- The mod's source is not public (closed; community projects build on it without it).
+- So War Bonds counts them itself and delivers the rewards (README, `warbonds/assignments.py`).
+
 ## Open questions
 
 - Melee delivery is untested (gadgets and vehicle packages confirmed working in live play, 2026-12-06).

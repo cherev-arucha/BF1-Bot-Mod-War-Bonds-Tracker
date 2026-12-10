@@ -39,10 +39,10 @@ Python 3.9 or newer, standard library only. In future this will be replaced as a
 **The window:** double-click `War Bonds.bat` (runs `pythonw -m warbonds.web`). A small web server on 127.0.0.1
 serves `warbonds/ui/index.html` to an Edge app window (Edge's engine ships with Windows 11; without Edge it opens in
 the default browser). The server accepts only `Host: 127.0.0.1:<port>` and API calls carrying a random token that
-only the window's address holds. It has two tabs. **Shop**: your War Bonds, rank and class ranks (refreshed every 2 s), the
+only the window's address holds. It has three tabs. **War Bonds Shop**: your War Bonds, rank and class ranks (refreshed every 2 s), the
 delivery status with a Stop/Start button, and the shop for one class at a time (six classes plus "All classes" for
 items any class can use) in sections per slot, with search and sortable columns.
-**Settings**: the Battlefield 1 folder (found automatically, or chosen with a folder picker or a pasted path; saved in
+**Assignments**: expansion assignment progress (below). **Settings**: the Battlefield 1 folder (found automatically, or chosen with a folder picker or a pasted path; saved in
 `data/settings.json` and used ahead of automatic detection), the hidden-variants switch, **Allow refunds** (off by default; `refunds` in
 `data/settings.json`, also enforced by `shop.refund` for the terminal), and the delivery activity log. The server stops about 20 s after the window closes.
 
@@ -53,6 +53,19 @@ or 30 s after the window closes if the game never started. Nothing runs at Windo
 ends it (a named event) and keeps it off until Start. It reports to `data/delivery_status.json` and
 `data/delivery.log`. Only one watcher can run at a time, whether the service, the
 old window or a terminal. Things still to check in game are in `docs/next_session_checks.md`.
+
+The service also tracks the **expansion assignments** the game never counts offline (`warbonds/assignments.py`;
+why: `docs/findings.md` section 10). It rebuilds each assignment's counters from the general stats the mod saves
+(kills per weapon, headshots, ...), counting from when tracking started: each time the save changes while the game
+runs (once per round, when the map unloads) it counts in-one-round goals and adds finished assignments to
+`data/assignment_rewards.json`, which delivery switches on with the purchases. When the game has closed it writes
+the counters to `BF1Offline.db` (only ever raising them; old values appended to `data/assignments_undo.jsonl`) so
+the in-game Assignments screen shows the progress. Goals come from `data/assignment_goals.json` (the game's own
+award definitions for the 55 expansion weapon assignments); goals whose stat the save never records count as done
+once the rest of their assignment is. The window's Assignments tab shows
+the progress ( from `assignments.summary`, re-read only when the save or the
+assignment files change) and a toast when an assignment completes. `python -m warbonds.assignments` shows it in a
+terminal.
 
 The same things from a terminal, from this folder:
 

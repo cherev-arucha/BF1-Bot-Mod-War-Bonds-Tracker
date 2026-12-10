@@ -16,3 +16,9 @@ data/delivery_status.json
 data/delivery.log
 data/.window.json
 data/.status-*.tmp
+
+# Expansion assignments (warbonds/assignments.py): starting point, earned rewards, old counter values, save backups
+data/assignments.json
+data/assignment_rewards.json
+data/assignments_undo.jsonl
+data/save_backups/

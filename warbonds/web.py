@@ -32,7 +32,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import bank, delivery, paths, service, shop
+from . import assignments, bank, delivery, paths, service, shop
 
 UI = Path(__file__).resolve().parent / "ui" / "index.html"
 WINDOW_FILE = service.DATA / ".window.json"     # port and token of the open window, for a second launch
@@ -65,6 +65,8 @@ class State:
         self.lock = threading.Lock()
         self.key = None
         self.cached: dict = {}
+        self.akey = None
+        self.acached: dict = {}
 
     def shop_state(self) -> dict:
         try:
@@ -107,8 +109,25 @@ class State:
             self.key = key
             return self.cached
 
+    def assignments_state(self) -> dict:
+        """Expansion assignment progress; re-read only when the save, starting point or rewards change."""
+        try:
+            db = bank.default_db_path()
+        except paths.GameNotFound:
+            return {"tracking": False, "list": [], "earned": []}
+        key = (_mtime(db), _mtime(assignments.STATE_FILE), _mtime(assignments.REWARDS_FILE))
+        with self.lock:
+            if key != self.akey:
+                try:
+                    self.acached = assignments.summary(db)
+                except (OSError, sqlite3.Error, LookupError, ValueError) as e:
+                    self.acached = {"tracking": False, "list": [], "earned": [], "error": str(e)}
+                self.akey = key
+            return self.acached
+
     def full(self) -> dict:
         out = dict(self.shop_state())
+        out["assignments"] = self.assignments_state()
         out["delivery"] = service.read_status()
         out["delivery"]["paused_by_you"] = DELIVERY["paused_by_you"]
         out["log"] = service.read_log(80)

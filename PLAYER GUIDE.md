@@ -58,6 +58,24 @@ stopped or the game closes, your game goes back to normal. When delivery runs ag
 The top of the app shows your War Bonds, your rank, what the next rank-up pays, and each class's progress to its
 next rank. It refreshes on its own after each match.
 
+## Expansion assignments
+
+Offline, the game never counts the weapon assignments from the four expansions (They Shall Not Pass, In the Name of
+the Tsar, Turning Tides, Apocalypse), so weapons like the Obrez Pistol or the Ribeyrolles 1918 Factory can't be won
+normally. War Bonds counts them for you while it's open, using the game's own goals:
+
+- **When you finish one,** its weapon is switched on at the end of that round, like a purchase (no War Bonds spent),
+  and War Bonds shows a short "Assignment complete" message.
+- The **Assignments** tab shows the ones you've started, updated after every round, with the
+  game's own goal descriptions. **Show all** lists every one, including those not started, finished, or already yours.
+- **Your progress** is written to the game when you quit, so the **Assignments** screen shows it next time you start
+  Battlefield 1. It can't update while the game is running, because the game keeps its own copy until it closes.
+- **Only what you do after War Bonds starts tracking counts**, like a real assignment.
+- **Goals the game never records** (for example "30 spot assists") are counted as done once the rest of that
+  assignment is done. Three assignments are made only of these (Type 38 Arisaka, Naval Cutlass, Mk VI Revolver),
+  so they're done straight away.
+- Assignments from the free 2018 update (such as the Annihilator) already work in the game and are left alone.
+
 ## Good to know
 
 - Your purchases are saved in `data\purchases.json` in the app folder. Back it up if you reinstall.

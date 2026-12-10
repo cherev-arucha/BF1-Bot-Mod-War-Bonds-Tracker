@@ -51,3 +51,10 @@ Budget at rank 8: 460 War Bonds. Buy, check in game, refund afterwards if you li
 
 - Class-rank score thresholds are not in the game client (EA's servers applied them); community values stay.
 - Prices, class gates and required class ranks come from the game's own data.
+
+## Expansion assignments (added 2026-12-09)
+
+- After the first round with War Bonds open, `data/delivery.log` should show "Assignment complete: ..." for anything
+  finished that round, and the weapon should be usable from the next deploy screen.
+- After quitting, the log should say "Assignment progress saved"; next start, the Assignments screen shows it.
+- If nothing is counted until the game closes, the mod only saves stats at exit; rewards then arrive next session.

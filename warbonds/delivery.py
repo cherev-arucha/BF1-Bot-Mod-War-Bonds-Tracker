@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import ctypes.wintypes as wt
+import json
 import os
 import re
 import sqlite3
@@ -251,9 +252,25 @@ class LogTail:
         return self.latest
 
 
+# Rewards earned through tools/assignments.py (expansion assignments the game never awards offline). Delivered like
+# purchases; they cost no bonds and never appear in the shop's purchase list.
+REWARDS_FILE = bank.APP_DIR / "data" / "assignment_rewards.json"
+
+
+def load_rewards() -> list[dict]:
+    try:
+        return json.loads(REWARDS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
 def load_wanted(identity: str) -> dict[int, str]:
-    """Purchased flag index -> GUID for this player."""
-    return {int(p["index"]): p["guid"] for p in bank.load_purchases() if p.get("identity") == identity}
+    """Flag index -> GUID for this player: purchases plus earned assignment rewards."""
+    wanted = {int(p["index"]): p["guid"] for p in bank.load_purchases() if p.get("identity") == identity}
+    for r in load_rewards():
+        if r.get("identity") == identity:
+            wanted.setdefault(int(r["index"]), r["guid"])
+    return wanted
 
 
 def bit_of(words: tuple, idx: int) -> bool:
@@ -278,7 +295,7 @@ class Deliverer:
         self.wanted: dict[int, str] = {}
         self.verified: set = set()         # flag indexes checked against the live map
         self._identity: tuple | None = None    # (database mtime, identity): re-read only when the database changes
-        self._wanted_key: tuple | None = None  # (identity, purchases mtime)
+        self._wanted_key: tuple | None = None  # (identity, purchases mtime, rewards mtime)
 
     # --- setup -------------------------------------------------------------------------------
     def attach(self) -> bool:
@@ -318,7 +335,7 @@ class Deliverer:
         db_m = self._mtime(db)
         if self._identity is None or self._identity[0] != db_m:
             self._identity = (db_m, bank.read_profile(db).identity)
-        key = (self._identity[1], self._mtime(bank.PURCHASES_FILE))
+        key = (self._identity[1], self._mtime(bank.PURCHASES_FILE), self._mtime(REWARDS_FILE))
         if key != self._wanted_key:
             self.wanted, self._wanted_key = load_wanted(key[0]), key
         new = set(self.wanted) - self.verified

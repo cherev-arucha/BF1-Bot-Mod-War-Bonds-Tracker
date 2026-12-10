@@ -24,10 +24,12 @@ FILES = [
     "data/store_items.csv",
     "data/store_names.csv",
     "data/store_data.csv",
+    "data/assignment_goals.json",
     "docs/findings.md",
     "docs/class_rank_research.md",
 ]
-NEVER = {"data/purchases.json", "data/settings.json", "data/delivery_status.json", "data/delivery.log"}
+NEVER = {"data/purchases.json", "data/settings.json", "data/delivery_status.json", "data/delivery.log",
+         "data/assignments.json", "data/assignment_rewards.json", "data/assignments_undo.jsonl"}
 
 
 def catalogue_without_ownership() -> bytes:
