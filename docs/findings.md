@@ -163,6 +163,10 @@ Bots' log lines (`bots_equipment ... asset=Gameplay/Weapons/...`) show full asse
 - The game awards an assignment only when it updates one of its counters in a match: counters written to the save
   are shown on the Assignments screen and survive the session, but are never awarded (`<code>_00` stays 0).
 - The mod saves stats when a map unloads (`local_save_checkpoint source=native_level_unload`), i.e. after each round.
+- It also saves mid-round (seen twice in a 24-minute Volga round, with `native_statistics_disabled` in the log and a
+  `completed=0` row in `rounds`), so a round's rise can be split over several saves. Rounds are told apart by the
+  mod's round id instead: `rounds.id` is `<session>-<round>-<snapshot>-<generation>:<identity>`, and every snapshot of
+  one round shares `<session>-<round>` (2026-12-13; the first version compared consecutive saves and missed the Obrez).
 - The mod's source is not public (closed; community projects build on it without it).
 - So War Bonds counts them itself and delivers the rewards (README, `warbonds/assignments.py`).
 

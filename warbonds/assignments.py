@@ -6,7 +6,9 @@ Turning Tides, Apocalypse): during a match their counters stay where they were, 
 weapon, headshots, resupplies...) do count. So War Bonds counts them itself, from the moment tracking starts:
 
   - all-time goals:      general stat now - general stat when tracking started
-  - in-one-round goals:  the mod saves your stats when each map unloads; the biggest rise in one save is that round
+  - in-one-round goals:  the rise since the round started, the best round kept. The mod saves your stats when
+                         a map unloads and sometimes mid-round too, so rounds are told apart by the mod's own
+                         round id in the save, not by save times
   - goals the save never records (spot assists, vehicle damage...): done once every other goal of that
                          assignment is done (an assignment made only of these is done straight away)
 
@@ -94,6 +96,15 @@ class Assignments:
         finally:
             c.close()
 
+    def round_key(self) -> str | None:
+        """The round the save's latest round snapshot belongs to ("<session>-<round>" from the mod's round id)."""
+        c = sqlite3.connect(f"{self.db.as_uri()}?mode=ro", uri=True)
+        try:
+            row = c.execute("select id from rounds order by rowid desc limit 1").fetchone()
+        finally:
+            c.close()
+        return row[0].split(":")[0].rsplit("-", 2)[0] if row and row[0] else None
+
     def load_state(self, identity: str, stats: dict) -> dict:
         """The starting point; made the first time (only what you do from then on counts)."""
         if self.state is None or self.state.get("identity") != identity:
@@ -156,11 +167,11 @@ class Assignments:
         return [n["reward"] for n in new]
 
     # --- after each round, while the game runs ----------------------------------------------------------------
-    def round_saved(self, before: dict, stats: dict, identity: str) -> None:
-        """The mod saved your stats (a map unloaded): count in-one-round goals, unlock finished assignments."""
+    def round_saved(self, start: dict, stats: dict, identity: str) -> None:
+        """The mod saved your stats: count in-one-round goals (rise since the round started), unlock finished ones."""
         best, moved = self.state["rounds"], False
         for g in self.round_generals:
-            d = stats.get(g, 0.0) - before.get(g, stats.get(g, 0.0))
+            d = stats.get(g, 0.0) - start.get(g, stats.get(g, 0.0))
             if d > best.get(g, 0):
                 best[g], moved = d, True
         if moved:
@@ -206,7 +217,8 @@ class Tracker:
         self.a = Assignments(db, say)
         self.say = say
         self.mtime = None
-        self.before: dict | None = None     # stats at the last save seen while the game runs
+        self.start: dict | None = None      # stats when the current round started (or tracking began)
+        self.key: str | None = None         # the round those belong to
         self.was_running: bool | None = None
 
     def _mtime(self) -> float:
@@ -221,18 +233,21 @@ class Tracker:
         try:
             if running:
                 m = self._mtime()
-                if self.before is None or m != self.mtime:
+                if self.start is None or m != self.mtime:
                     identity, stats = self.a.read()
+                    key = self.a.round_key()
                     self.a.load_state(identity, stats)
-                    if self.before is not None:
-                        self.a.round_saved(self.before, stats, identity)
-                    self.before, self.mtime = stats, m
+                    if self.start is not None:
+                        self.a.round_saved(self.start, stats, identity)
+                    if self.start is None or key != self.key:
+                        self.start, self.key = stats, key     # a new round starts from here
+                    self.mtime = m
             elif self.was_running is not False:
                 # first check with no game (War Bonds opened before playing, or the game just closed)
                 if self.was_running:
                     time.sleep(SETTLE)
                 self.a.write()
-                self.before = None
+                self.start = None
         except (OSError, sqlite3.Error, RuntimeError, LookupError) as e:
             if "locked" in str(e):
                 return                              # the game is writing; try again on the next check
