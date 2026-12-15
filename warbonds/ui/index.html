@@ -130,6 +130,40 @@ h2:first-child{margin-top:0}
 .asg .bar{margin:5px 0 0}
 .asg-more{margin-top:8px;color:var(--faint);font-size:12px}
 
+/* battlepacks */
+:root{--special:#7298c6;--dist:#a884d8;--legend:#e0a043}
+.bp-top{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.bp-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.bp-card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.bp-card .v{font-size:24px;font-weight:700}
+.bp-card .s{color:var(--faint);font-size:12px}
+.bp-card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.bp-card.scrap .v{color:var(--amber)}
+.bp-bar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.bp-bar .row2{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)} .bp-bar .row2 b{color:var(--text)}
+.bp-bar .bar{margin-top:6px}
+.melee{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.melee .m{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.melee .m .row2{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.melee .m.done{border-color:var(--legend)} .melee .m .pc{display:flex;gap:4px;margin-top:6px}
+.melee .m .pc i{flex:1;height:6px;border-radius:3px;background:var(--line2)} .melee .m .pc i.on{background:var(--legend)}
+.r-special{color:var(--special)} .r-distinguished{color:var(--dist)} .r-legendary{color:var(--legend)}
+.rtag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.skin{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:10px;padding:9px 12px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px}
+.skin.special{border-left-color:var(--special)} .skin.distinguished{border-left-color:var(--dist)} .skin.legendary{border-left-color:var(--legend)}
+.skin .n{font-weight:600} .skin .w{color:var(--muted);font-size:12.5px} .skin .w i{color:var(--faint);font-style:normal}
+.skin .btn{white-space:nowrap;flex:none}
+.bp-filter{display:flex;gap:6px;align-items:center;margin-left:auto}
+.bp-filter select{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:3px 8px}
+.reveal{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin-top:6px}
+.reveal .one{padding:8px 11px;border-radius:10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line2)}
+.reveal .one.special{border-left-color:var(--special)} .reveal .one.distinguished{border-left-color:var(--dist)} .reveal .one.legendary{border-left-color:var(--legend)}
+.reveal .one b{color:var(--text)} .reveal .one small{color:var(--muted)}
+.hist{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+@media (max-width:980px){.bp-top{grid-template-columns:1fr 1fr}}
+
 /* classes */
 .classes{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 .cls{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
@@ -226,6 +260,7 @@ h2:first-child{margin-top:0}
   <nav class="tabs">
     <button class="tab" data-tab="shop">War Bonds Shop</button>
     <button class="tab" data-tab="assignments">Assignments</button>
+    <button class="tab" data-tab="battlepacks">Battlepacks</button>
     <button class="tab" data-tab="settings">Settings</button>
   </nav>
   <div class="spacer"></div>
@@ -288,6 +323,30 @@ h2:first-child{margin-top:0}
       time you start Battlefield&nbsp;1.</p>
   <div class="asgs" id="asgs"></div>
   <div class="asg-more" id="asgMore"></div>
+  </div>
+
+  <div class="view" id="view-battlepacks">
+  <div class="asg-head first"><h2>Battlepacks</h2><span id="bpNote"></span></div>
+  <p class="asg-intro">You get a Standard Battlepack for every rank-up. The score of each round you play to the end
+    also fills a progress bar: every 20,000 points give a Standard Battlepack, and the rest carries over. Each pack holds one skin: Special, Distinguished or Legendary. Standard packs hold
+    weapon skins; Enhanced and Superior packs can also hold vehicle and horse skins. Some packs also hold a melee
+    weapon puzzle piece: collect all the pieces and the weapon is yours. A skin you already have turns into Scrap; you
+    can also scrap skins you don't want, and spend Scrap on better packs. Skins and melee weapons are switched on in
+    the game like your purchases. As in the original, packs can hold skins for any weapon, including ones you don't
+    own yet; those skins are yours now and can be equipped once you get the weapon.</p>
+  <div class="bp-bar" id="bpBar"></div>
+  <div class="bp-top" id="bpTop"></div>
+  <div class="asg-head"><h2>Melee weapons</h2><span id="bpMeleeNote"></span></div>
+  <div class="melee" id="bpMelee"></div>
+  <div class="asg-head"><h2>Your skins</h2><span id="bpCount"></span>
+    <div class="bp-filter"><select id="bpRarity"><option value="">All rarities</option><option value="legendary">Legendary</option>
+      <option value="distinguished">Distinguished</option><option value="special">Special</option></select>
+      <select id="bpKind"><option value="">All skins</option><option value="weapon">Weapons</option>
+      <option value="vehicle">Vehicles</option><option value="horse">Horses</option></select>
+      <input class="search" id="bpQ" placeholder="Weapon, vehicle or skin" style="max-width:180px"></div></div>
+  <div class="skins" id="bpSkins"></div>
+  <div class="asg-head"><h2>Recent</h2></div>
+  <div class="hist" id="bpHist"></div>
   </div>
 
   <div class="view set" id="view-settings">
@@ -422,6 +481,7 @@ function render(){
   b.className = "btn " + (on ? "" : "primary");
   b.title = on ? "Stop adding your items to the game (they come back when you press Start)" : "Add your items to the game";
   renderAssignments(d.assignments);
+  renderPacks(d.battlepacks);
   renderSettings(d.settings || {});
   $("refunds").checked = !!(d.settings && d.settings.refunds);
   const lg = $("log"), atEnd = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 4;
@@ -470,6 +530,100 @@ function renderAssignments(a){
   renderAssignments.seen = now;
 }
 
+// Battlepacks: earned at rank-ups and (by chance) at round ends; opened, bought and scrapped here
+const PACKS = [["standard","Standard"],["enhanced","Enhanced"],["superior","Superior"]];
+const RNAME = {special:"Special", distinguished:"Distinguished", legendary:"Legendary"};
+function renderPacks(b){
+  if (!b || b.error){ $("bpTop").innerHTML = `<div class="muted">${esc((b && b.error) || "")}</div>`; return; }
+  const total = b.packs.standard + b.packs.enhanced + b.packs.superior;
+  $("bpNote").textContent = `${num(b.from_ranks)} from rank-ups · ${num(b.from_rounds)} from rounds`;
+  const odds = k => b.odds[k].map((v, i) => v ? `${v}% ${["Special","Distinguished","Legendary"][i]}` : "").filter(Boolean).join(" · ") +
+    (k === "standard" ? " · weapon skins" : " · weapon, vehicle and horse skins");
+  $("bpTop").innerHTML = PACKS.map(([k, t]) => {
+    const n = b.packs[k];
+    const open = n ? `<button class="btn primary small" data-open="${k}" data-n="1">Open</button>` +
+                     (n > 1 ? `<button class="btn small" data-open="${k}" data-n="${n}">Open all ${n}</button>` : "") : "";
+    const buy = `<button class="btn small" data-bpbuy="${k}" ${b.scrap < b.prices[k] ? "disabled" : ""}>Buy · ${num(b.prices[k])} Scrap</button>`;
+    return `<div class="bp-card"><div class="k">${t}</div><div class="v">${num(n)}</div><div class="s">${odds(k)}</div>
+      <div class="acts">${open}${buy}</div></div>`;
+  }).join("") + `<div class="bp-card scrap"><div class="k">Scrap</div><div class="v">${num(b.scrap)}</div>
+      <div class="s">Scrapping gives ${b.scrap_value.special} / ${b.scrap_value.distinguished} / ${b.scrap_value.legendary}
+      for Special / Distinguished / Legendary</div></div>`;
+  const tot = b.total.special + b.total.distinguished + b.total.legendary;
+  $("bpCount").innerHTML = `${num(b.skins.length)} of ${num(tot)} · ` +
+    ["legendary","distinguished","special"].map(r => `<span class="r-${r}">${b.collected[r]} ${RNAME[r]}</span>`).join(" · ");
+  const pts = b.round_points || 0, per = b.score_per_pack || 1;
+  $("bpBar").innerHTML = `<div class="row2"><span>Next Battlepack from round score</span><b>${num(pts)} / ${num(per)}</b></div>
+    <div class="bar"><i style="width:${(pts / per * 100).toFixed(1)}%"></i></div>`;
+  $("bpMeleeNote").textContent = `1 in ${b.piece_chance} packs also holds a puzzle piece`;
+  $("bpMelee").innerHTML = (b.melee || []).map(m => `<div class="m${m.owned ? " done" : ""}"><div class="row2"><b>${esc(m.name)}</b>
+      <span>${m.from_game ? "already yours" : m.owned ? "yours" : `${m.pieces} / ${m.needed} pieces`}</span></div>
+      <div class="pc">${Array.from({length:m.needed}, (_, i) => `<i class="${m.owned || i < m.pieces ? "on" : ""}"></i>`).join("")}</div></div>`).join("");
+  const q = (ui.bpQ || "").toLowerCase(), rf = ui.bpR || "", kf = ui.bpK || "";
+  const list = b.skins.filter(s => (!rf || s.rarity === rf) && (!kf || s.kind === kf) &&
+                                   (!q || (s.skin + " " + s.weapon).toLowerCase().includes(q)));
+  $("bpSkins").innerHTML = list.map(s => `<div class="skin ${s.rarity}"><div><div class="n">${esc(s.skin)}</div>
+      <div class="w">${esc(s.weapon)} · <span class="rtag r-${s.rarity}">${RNAME[s.rarity]}</span>${s.weapon_owned ? "" : " · <i>weapon not owned yet</i>"}</div></div>
+      <button class="btn small" data-scrap="${s.index}" title="Scrap for ${s.scrap} Scrap">Scrap +${s.scrap}</button></div>`).join("") ||
+    `<div class="muted">${b.skins.length ? "No skins match." : total ? "No skins yet: open a Battlepack above." : "No skins yet."}</div>`;
+  const when = t => t ? new Date(t).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"}) : "";
+  $("bpHist").innerHTML = (b.history || []).map(h => {
+    const w = when(h.time);
+    if (h.kind === "open") return `<div>${w} · ${cap(h.pack)} pack: <span class="r-${h.rarity}">${esc(h.skin)}</span> (${esc(h.weapon)})${h.duplicate ? ` · duplicate, +${h.scrap} Scrap` : ""}${h.piece ? ` · ${esc(h.piece.melee)} piece ${h.piece.pieces}/${h.piece.needed}${h.piece.complete ? ", weapon unlocked" : ""}` : ""}</div>`;
+    if (h.kind === "drop") return `<div>${w} · ${h.count > 1 ? h.count + " Standard Battlepacks" : "Standard Battlepack"} earned from round score${h.score ? " (" + num(h.score) + ")" : ""}</div>`;
+    if (h.kind === "buy") return `<div>${w} · Bought a ${cap(h.pack)} Battlepack (${num(-h.scrap)} Scrap)</div>`;
+    if (h.kind === "scrap") return `<div>${w} · Scrapped <span class="r-${h.rarity}">${esc(h.skin)}</span> (${esc(h.weapon)}), +${h.scrap} Scrap</div>`;
+    return "";
+  }).join("") || `<div>Nothing yet.</div>`;
+  $("bpTop").querySelectorAll("[data-open]").forEach(x => x.onclick = () => openPacks(x.dataset.open, +x.dataset.n));
+  $("bpTop").querySelectorAll("[data-bpbuy]").forEach(x => x.onclick = () => buyPack(x.dataset.bpbuy));
+  $("bpSkins").querySelectorAll("[data-scrap]").forEach(x => x.onclick = () => scrapSkin(+x.dataset.scrap));
+  // pop-up when a pack arrives while the window is open (rank-up or end of round)
+  const earned = b.from_ranks + b.from_rounds;
+  if (renderPacks.last !== undefined && earned > renderPacks.last)
+    toast(earned - renderPacks.last === 1 ? "Battlepack earned! Open it in the Battlepacks tab."
+                                          : `${earned - renderPacks.last} Battlepacks earned! Open them in the Battlepacks tab.`);
+  renderPacks.last = earned;
+}
+
+function infoBox(title, html){
+  $("dlgNo").style.display = "none";
+  return confirmBox(title, html, "OK").then(() => { $("dlgNo").style.display = ""; });
+}
+
+async function openPacks(pack, n){
+  if (busy) return; busy = true;
+  try {
+    const r = await api("/api/bp/open", {pack, count:n});
+    const best = ["legendary","distinguished","special"].find(x => r.opened.some(o => o.rarity === x));
+    const rows = r.opened.map(o => `<div class="one ${o.rarity}"><span class="rtag r-${o.rarity}">${RNAME[o.rarity]}</span><br>
+      <b>${esc(o.skin)}</b> <small>· ${esc(o.weapon)}</small>${o.duplicate ? `<br><small>Duplicate: turned into ${o.scrap} Scrap</small>` : ""}${o.piece
+        ? `<br><small>Also a <b>${esc(o.piece.melee)}</b> puzzle piece (${o.piece.pieces} of ${o.piece.needed})${o.piece.complete ? ": the weapon is yours!" : ""}</small>` : ""}</div>`).join("");
+    const dup = r.opened.filter(o => o.duplicate).reduce((a, o) => a + o.scrap, 0);
+    const title = r.opened.length === 1 ? cap(pack) + " Battlepack" : `${r.opened.length} ${cap(pack)} Battlepacks`;
+    busy = false; poll();
+    await infoBox(title, `<div class="reveal">${rows}</div>` + (dup && r.opened.length > 1 ? `<p style="margin-top:8px">Duplicates gave <b>${dup} Scrap</b>.</p>` : "") +
+      `<p style="margin-top:8px">New skins and weapons are switched on in the game${(data.delivery || {}).running ? " within a few seconds" : " when delivery is on"}.</p>`);
+  } catch (e) { toast(e.message, true); }
+  finally { busy = false; poll(); }
+}
+
+async function buyPack(pack){
+  const b = data.battlepacks, price = b.prices[pack];
+  if (await confirmBox(`Buy a ${cap(pack)} Battlepack?`,
+      `<p>Costs <b>${num(price)} Scrap</b>. You will have <b>${num(b.scrap - price)}</b> left.</p>`, "Buy"))
+    act("/api/bp/buy", {pack});
+}
+
+async function scrapSkin(i){
+  const s = data.battlepacks.skins.find(x => x.index === i); if (!s) return;
+  if (await confirmBox(`Scrap ${s.skin}?`,
+      `<p>${esc(s.weapon)} · <span class="r-${s.rarity}">${RNAME[s.rarity]}</span>. You get <b>${s.scrap} Scrap</b>.</p>
+       <p>The skin is removed and can't be brought back, except by getting it again from a pack. If the game is
+       running, it stays usable until you restart it.</p>`, "Scrap"))
+    act("/api/bp/scrap", {index:i});
+}
+
 function renderSettings(st){
   $("gdPath").textContent = st.game_dir || "Not found";
   const badges = [];
@@ -481,7 +635,7 @@ function renderSettings(st){
 }
 
 function showTab(t){
-  if (!["shop","assignments","settings"].includes(t)) t = "shop";
+  if (!["shop","assignments","battlepacks","settings"].includes(t)) t = "shop";
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + t));
   localStorage.setItem("wb.tab", t);
@@ -570,6 +724,9 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.datas
 showTab(localStorage.getItem("wb.tab") || "shop");
 $("q").oninput = e => { ui.q = e.target.value; renderList(); };
 $("showOwned").onchange = e => { ui.owned = e.target.checked; renderList(); };
+$("bpRarity").onchange = e => { ui.bpR = e.target.value; renderPacks(data.battlepacks); };
+$("bpKind").onchange = e => { ui.bpK = e.target.value; renderPacks(data.battlepacks); };
+$("bpQ").oninput = e => { ui.bpQ = e.target.value; renderPacks(data.battlepacks); };
 $("asgAll").checked = ui.asgAll;
 $("asgAll").onchange = e => { ui.asgAll = e.target.checked; localStorage.setItem("wb.asgAll", ui.asgAll ? "1" : "0"); renderAssignments(data.assignments); };
 $("showHidden").checked = ui.hidden;

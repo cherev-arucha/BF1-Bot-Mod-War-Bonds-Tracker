@@ -22,3 +22,5 @@ data/assignments.json
 data/assignment_rewards.json
 data/assignments_undo.jsonl
 data/save_backups/
+data/battlepacks.json
+data/.battlepacks.lock

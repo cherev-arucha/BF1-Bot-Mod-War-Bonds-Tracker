@@ -58,3 +58,15 @@ Budget at rank 8: 460 War Bonds. Buy, check in game, refund afterwards if you li
   finished that round, and the weapon should be usable from the next deploy screen.
 - After quitting, the log should say "Assignment progress saved"; next start, the Assignments screen shows it.
 - If nothing is counted until the game closes, the mod only saves stats at exit; rewards then arrive next session.
+
+## Battlepacks (added 2026-12-14)
+
+- Open a few packs before playing. In the game's weapon customization, the skins should be there for weapons you
+  own, and their rarity should match the Battlepacks tab (T1 Special, T2 Distinguished, T3 Legendary).
+- A skin for a weapon you don't own should appear once you buy the weapon.
+- After a round played to the end, the Battlepacks tab's bar grows by that round's score; when it passes 20,000,
+  `Settings → Delivery activity` says "Round score …: a Battlepack earned." and the window shows a message.
+- Scrap a skin you have equipped, then restart the game: it should go back to the default look.
+- A vehicle skin from an Enhanced or Superior pack shows in that vehicle's customization (tanks, planes, armored car),
+  and a horse coat on the cavalry horse.
+- A melee weapon finished from puzzle pieces (5 of 5 in the tab) can be equipped in the melee slot.

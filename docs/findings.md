@@ -167,11 +167,45 @@ Bots' log lines (`bots_equipment ... asset=Gameplay/Weapons/...`) show full asse
   `completed=0` row in `rounds`), so a round's rise can be split over several saves. Rounds are told apart by the
   mod's round id instead: `rounds.id` is `<session>-<round>-<snapshot>-<generation>:<identity>`, and every snapshot of
   one round shares `<session>-<round>` (2026-12-13; the first version compared consecutive saves and missed the Obrez).
+- A round's first save already holds part of that round, so a new round is measured from the previous save (the end of
+  the last round), not from its own first save (2026-12-15; before, that first part was added to the previous round).
+- The mod writes a round's last `rounds` row before setting `completed=1` on it, so code reading finished rounds must
+  read newer unfinished rows again later (2026-12-15; Battlepacks' score bar skipped two rounds this way).
 - The mod's source is not public (closed; community projects build on it without it).
 - So War Bonds counts them itself and delivers the rewards (README, `warbonds/assignments.py`).
 
+## 11. Battlepacks and Scrap (2026-12-14)
+
+- Offline there is no Battlepack or Scrap system: the save has no Scrap, pack or inventory stats, and the mod's log
+  has no pack activity (its only inventory item is an XP boost, `local_xp_boost_inventory key=sxpb100`).
+- The skins are ordinary unlock flags: 751 `U_<weapon>_Battlepacks_<theme>_...` entries in `unlock_catalogue.csv`,
+  none owned. Their names are in the game's text as `ID_P_SKIN_NAME_<unlock name>` (some ids spell the weapon
+  differently, such as `U_GENERALLIU`; the French theme and the M1911 Unique skins have no name in the dump).
+- Rarity is not in the text. Per weapon and theme there are four `T1` skins (generic "Battle of ..." names), two `T2`
+  and one `T3`: Battlefield 1's Special / Distinguished / Legendary pattern. `Unique_V<n>` pistol skins are counted
+  as Legendary. To confirm in game: the customization screen should show the same rarity.
+- Also in the packs (2026-12-14, the player's choice):
+  - Vehicle skins: 191 `U_<vehicle>_Paint_<n or name>` flags. EA's packs gave vehicle skins at Distinguished and
+    Legendary, so the nine numbered liveries per vehicle are Distinguished and the named ones (`GOLD`, `BlackBess`,
+    `RedBarron`...) Legendary. Names are `ID_P_SKIN_NAME_<MARKV|FT|PARROW|A7V|STCHAMOND|ILYA|PUTILOV|SCOUT|2SEAT|GOTHA>_<n or name>`.
+    Enhanced and Superior packs only.
+  - Skins with no rarity, counted as Legendary: `MQT_PP`, `Xmas_V1` and 4 `Battlefest_Skin` weapon skins, 17
+    `U_DICECamo_<vehicle>`, 3 `U_Paint_Preorder*` and 4 `U_Horse_Skin_*`. `U_Paint_Default` is the default look
+    and is left out.
+  - Melee puzzle pieces (5 per weapon): Kukri, Barbed Wire Bat (`U_SpikedClubBarbedWire`), Russian Axe, Prybar.
+    Which melee weapons were Battlepack pieces comes from community sources (Battlefield wiki pages for the Kukri and
+    blunt weapons; GamesRadar); the game's text doesn't say. The Marine Hook and Ottoman Flanged Mace may have been
+    expansion rewards instead and are not included.
+- War Bonds runs packs and Scrap itself (README, `warbonds/battlepacks.py`).
+- End-of-round packs (2026-12-15): at launch the original gave them by luck (odds never published); from June 2017 a
+  progress bar filled by match performance gave a guaranteed Standard pack. War Bonds uses round score, 20,000 per
+  pack. The save's round `score` is the in-match score only; the XP gained in a round is 1.6-4.2 times the score
+  (ribbons, medals, win bonus, Operations multiplier), which the player chose not to count.
+
 ## Open questions
 
+- Skin delivery is untested in game (flags switched on like weapons; customization screen and rarity to confirm),
+  including vehicle and horse skins and Battlepack melee weapons.
 - Melee delivery is untested (gadgets and vehicle packages confirmed working in live play, 2026-12-06).
 - The 10 unnamed weapon variants are **not** shown in the in-game menu (Cei-Rigotti "Scope" delivered but absent,
   2026-12-06); the shop keeps them hidden.

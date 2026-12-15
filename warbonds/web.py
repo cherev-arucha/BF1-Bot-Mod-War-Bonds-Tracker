@@ -32,7 +32,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import assignments, bank, delivery, paths, service, shop
+from . import assignments, bank, battlepacks, delivery, paths, service, shop
 
 UI = Path(__file__).resolve().parent / "ui" / "index.html"
 WINDOW_FILE = service.DATA / ".window.json"     # port and token of the open window, for a second launch
@@ -67,6 +67,9 @@ class State:
         self.cached: dict = {}
         self.akey = None
         self.acached: dict = {}
+        self.bkey = None
+        self.bcached: dict = {}
+        self.bdb = None
 
     def shop_state(self) -> dict:
         try:
@@ -125,9 +128,29 @@ class State:
                 self.akey = key
             return self.acached
 
+    def battlepacks_state(self) -> dict:
+        """Packs, Scrap and skins; rolls for end-of-round packs when the save changes, re-read only on a change."""
+        try:
+            db = bank.default_db_path()
+        except paths.GameNotFound:
+            return {"error": "Battlefield 1 was not found."}
+        with self.lock:
+            try:
+                if _mtime(db) != self.bdb:
+                    self.bdb = _mtime(db)
+                    battlepacks.sync(db, service.Log().say)
+                key = (_mtime(db), _mtime(battlepacks.STATE_FILE), _mtime(bank.PURCHASES_FILE),
+                       _mtime(assignments.REWARDS_FILE))
+                if key != self.bkey:
+                    self.bcached, self.bkey = battlepacks.summary(db), key
+            except (OSError, sqlite3.Error, LookupError, ValueError, battlepacks.BattlepackError) as e:
+                return {"error": f"Could not read Battlepacks: {e}"}
+            return self.bcached
+
     def full(self) -> dict:
         out = dict(self.shop_state())
         out["assignments"] = self.assignments_state()
+        out["battlepacks"] = self.battlepacks_state()
         out["delivery"] = service.read_status()
         out["delivery"]["paused_by_you"] = DELIVERY["paused_by_you"]
         out["log"] = service.read_log(80)
@@ -253,6 +276,15 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/refund":
                 rec = shop.refund(int(body["index"]))
                 return self._json(200, {"ok": f"Refunded {rec['display_name']} (+{rec['price']} War Bonds)."})
+            if self.path == "/api/bp/open":
+                got = battlepacks.open_packs(str(body["pack"]), int(body.get("count", 1)))
+                return self._json(200, {"ok": "", "opened": got})
+            if self.path == "/api/bp/buy":
+                r = battlepacks.buy_pack(str(body["pack"]))
+                return self._json(200, {"ok": f"Bought a {r['pack'].title()} Battlepack for {r['price']} Scrap."})
+            if self.path == "/api/bp/scrap":
+                r = battlepacks.scrap_skin(int(body["index"]))
+                return self._json(200, {"ok": f"Scrapped {r['skin']} ({r['weapon']}): +{r['scrap']} Scrap."})
             if self.path == "/api/delivery/start":
                 DELIVERY["paused_by_you"] = False
                 service.start_background()
@@ -284,7 +316,7 @@ class Handler(BaseHTTPRequestHandler):
                                         "Battlefield 1 was not found automatically; choose the folder."})
         except (KeyError, TypeError, ValueError) as e:
             return self._json(400, {"error": f"Bad request: {e}"})
-        except (shop.ShopError, FileNotFoundError, LookupError, sqlite3.Error, OSError,
+        except (shop.ShopError, battlepacks.BattlepackError, FileNotFoundError, LookupError, sqlite3.Error, OSError,
                 subprocess.SubprocessError) as e:
             return self._json(400, {"error": str(e)})
         self._json(404, {"error": "unknown action"})

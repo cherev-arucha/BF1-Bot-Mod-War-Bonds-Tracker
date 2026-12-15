@@ -5,7 +5,8 @@ closed, and it ends by itself:
   - after the game closes (once it has seen the game running), or
   - if the game is not running and the War Bonds window has been closed (nothing to wait for).
 It also counts the expansion assignments the game doesn't count offline (warbonds/assignments.py): finished ones
-are switched on like purchases, and their progress is written to the save when the game closes.
+are switched on like purchases, and their progress is written to the save when the game closes. And it rolls for
+a Battlepack at the end of each round played to the end (warbonds/battlepacks.py).
 Nothing starts with Windows. Only one delivery runs at a time (the same lock as the old window and the terminal
 watcher).
 
@@ -29,7 +30,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import assignments, bank, delivery
+from . import assignments, bank, battlepacks, delivery
 
 DATA = bank.APP_DIR / "data"
 STATUS_FILE = DATA / "delivery_status.json"
@@ -108,6 +109,10 @@ class Log:
         if not line.startswith(tuple("0123456789")):
             line = time.strftime("%H:%M:%S ") + line
         with self.lock:
+            try:  # the window adds lines too (Battlepacks): start from the file, not this copy
+                self.lines = self.path.read_text(encoding="utf-8").splitlines()[-LOG_KEEP:]
+            except OSError:
+                pass
             self.lines = (self.lines + [line.strip()])[-LOG_KEEP:]
             try:
                 tmp = self.path.with_suffix(".tmp")
@@ -187,12 +192,14 @@ def run() -> int:
     state = {"key": None, "written": 0.0, "game_seen": False, "alone_since": None}
     started = time.time()
     tracker = assignments.Tracker(say=log.say)   # expansion assignments: counted after each round (cheap)
+    packs = battlepacks.Watcher(say=log.say)     # a chance of a Battlepack after each round (same save check)
 
     def on_status(status: str, lists: int) -> None:
         now = time.time()
         if ev and _k32.WaitForSingleObject(ev, 0) == 0:
             stop.set()
         tracker.tick(status != "game not running")
+        packs.tick()
         # one game session: end after the game closes, or when there is no game and no window to wait for
         if status != "game not running":
             state["game_seen"], state["alone_since"] = True, None

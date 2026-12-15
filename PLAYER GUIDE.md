@@ -76,6 +76,35 @@ normally. War Bonds counts them for you while it's open, using the game's own go
   so they're done straight away.
 - Assignments from the free 2018 update (such as the Annihilator) already work in the game and are left alone.
 
+## Battlepacks and Scrap
+
+Battlepacks were run by EA's servers, so offline the game has none. War Bonds hands them out the same way:
+
+- **A Standard Battlepack for every rank-up.** Rank-ups from before Battlepacks were added count too, so you start
+  with one per rank you've reached.
+- **A progress bar fed by your round score.** The score of each round you play to the end fills it; every 20,000
+  points give a Standard Battlepack, and the rest carries over to the next one. Score, not XP, so wins and losses and
+  Operations multipliers don't change it: only how you played. It counts from when the bar was added. War Bonds
+  shows a short "Battlepack earned" message.
+- **Open them in the Battlepacks tab.** Each pack holds one skin, which is Special, Distinguished or Legendary:
+  - Standard pack: 60% Special, 30% Distinguished, 10% Legendary.
+  - Enhanced pack: 30% / 50% / 20%.
+  - Superior pack: 60% Distinguished, 40% Legendary.
+- **Standard packs hold weapon skins. Enhanced and Superior packs can also hold vehicle and horse skins:** tank, plane
+  and armored car liveries (the numbered ones Distinguished, the named ones such as Black Bess or Red Baron
+  Legendary), DICE camos and horse coats.
+- **Event and promotional skins** (Battlefest and similar) are in the packs too, as Legendary.
+- **Melee weapons:** 1 pack in 5 also holds a puzzle piece for the Kukri, Barbed Wire Bat, Russian Axe or Prybar.
+  Five pieces of one weapon give you that weapon. The tab shows how many pieces you have.
+- **Skins can be for any weapon,** as in the original. A skin for a weapon you don't have yet is marked "weapon not
+  owned yet" and works once you get the weapon.
+- **Scrap:** a skin you already have turns into Scrap straight away. You can also scrap skins you don't want (30
+  Special, 90 Distinguished, 270 Legendary). Spend Scrap on packs: Standard 200, Enhanced 450, Superior 900.
+  Enhanced and Superior packs can only be bought with Scrap.
+- **Your skins and melee weapons are switched on in the game like purchases,** so equip them in the game's
+  customization screens.
+- They're saved in `data\battlepacks.json`. Back it up with your purchases.
+
 ## Good to know
 
 - Your purchases are saved in `data\purchases.json` in the app folder. Back it up if you reinstall.

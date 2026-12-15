@@ -27,6 +27,8 @@ the game without the app temporarily relocks bought items. Requires `UnlockAll=0
   older tkinter window, kept for now.
 - `tools/make_release.py` – builds `dist/WarBonds-<date>.zip` for players (app, store data, launcher,
   `PLAYER GUIDE.md`; no research tools, purchases or settings).
+- `tools/make_battlepack_skins.py` – rebuilds `data/battlepack_skins.csv` (skin names, weapons and rarities) from
+  the unlock list and a dump of the game's text.
 - `tools/perf_report.py` – match performance from the mod's own runtime log (read-only): game speed, server
   frame rate, bot AI time and hitches per map. The mod's server runs a fixed 60 Hz clock and does not catch up,
   so under 60 frames the match runs in slow motion. `--sessions N` compares the newest N sessions to judge a
@@ -39,10 +41,10 @@ Python 3.9 or newer, standard library only. In future this will be replaced as a
 **The window:** double-click `War Bonds.bat` (runs `pythonw -m warbonds.web`). A small web server on 127.0.0.1
 serves `warbonds/ui/index.html` to an Edge app window (Edge's engine ships with Windows 11; without Edge it opens in
 the default browser). The server accepts only `Host: 127.0.0.1:<port>` and API calls carrying a random token that
-only the window's address holds. It has three tabs. **War Bonds Shop**: your War Bonds, rank and class ranks (refreshed every 2 s), the
+only the window's address holds. It has four tabs. **War Bonds Shop**: your War Bonds, rank and class ranks (refreshed every 2 s), the
 delivery status with a Stop/Start button, and the shop for one class at a time (six classes plus "All classes" for
 items any class can use) in sections per slot, with search and sortable columns.
-**Assignments**: expansion assignment progress (below). **Settings**: the Battlefield 1 folder (found automatically, or chosen with a folder picker or a pasted path; saved in
+**Assignments**: expansion assignment progress (below). **Battlepacks**: packs, Scrap, skins and melee puzzle pieces (below). **Settings**: the Battlefield 1 folder (found automatically, or chosen with a folder picker or a pasted path; saved in
 `data/settings.json` and used ahead of automatic detection), the hidden-variants switch, **Allow refunds** (off by default; `refunds` in
 `data/settings.json`, also enforced by `shop.refund` for the terminal), and the delivery activity log. The server stops about 20 s after the window closes.
 
@@ -66,6 +68,19 @@ once the rest of their assignment is. The window's Assignments tab shows
 the progress ( from `assignments.summary`, re-read only when the save or the
 assignment files change) and a toast when an assignment completes. `python -m warbonds.assignments` shows it in a
 terminal.
+
+**Battlepacks and Scrap** (`warbonds/battlepacks.py`) stand in for the server-run originals, which don't exist
+offline. A Standard Battlepack comes with every rank-up (counted from the rank, so earlier rank-ups count) and from a progress
+bar: the score of each round played to the end (`rounds` rows with `completed=1`, once per `<session>-<round>`, only
+rounds after the bar started) adds up, and every 20,000 points give a Standard pack, the rest carrying over. Score
+rather than XP, so the win/loss bonus and Operations multipliers don't count. Opening a pack draws a rarity (Standard 60/30/10
+Special/Distinguished/Legendary, Enhanced 30/50/20, Superior 0/60/40), then one skin of that rarity: 755 weapon skins for any
+weapon in every pack, plus 215 vehicle and horse skins in Enhanced and Superior packs (`data/battlepack_skins.csv`,
+built by `tools/make_battlepack_skins.py` from the unlock list and the game's own skin names). 1 pack in 5 also holds
+a melee puzzle piece (Kukri, Barbed Wire Bat, Russian Axe, Prybar); 5 pieces give the weapon. A skin you already have becomes Scrap (30/90/270); skins can be scrapped by hand, and
+Scrap buys Standard/Enhanced/Superior packs (200/450/900). Skins and melee weapons you have are delivered like purchases. State is kept
+in `data/battlepacks.json`; the window (open, buy, scrap) and the background service (end-of-round rolls) both change
+it, under a lock file. `python -m warbonds.battlepacks` shows it in a terminal.
 
 The same things from a terminal, from this folder:
 

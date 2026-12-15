@@ -36,7 +36,7 @@ import time
 import uuid
 from pathlib import Path
 
-from . import bank, paths
+from . import bank, battlepacks, paths
 
 PROCESS = "BF1OFFLINE.exe"
 PLAYER_VTABLE_RVA = 0x2B02A40
@@ -264,12 +264,18 @@ def load_rewards() -> list[dict]:
         return []
 
 
-def load_wanted(identity: str) -> dict[int, str]:
-    """Flag index -> GUID for this player: purchases plus earned assignment rewards."""
+def load_wanted(identity: str, skins: bool = True) -> dict[int, str]:
+    """Flag index -> GUID for this player: purchases, earned assignment rewards, Battlepack skins and melee weapons."""
     wanted = {int(p["index"]): p["guid"] for p in bank.load_purchases() if p.get("identity") == identity}
     for r in load_rewards():
         if r.get("identity") == identity:
             wanted.setdefault(int(r["index"]), r["guid"])
+    if skins:
+        try:
+            for i, guid in battlepacks.owned_unlocks(identity).items():
+                wanted.setdefault(i, guid)
+        except OSError:
+            pass
     return wanted
 
 
@@ -295,7 +301,7 @@ class Deliverer:
         self.wanted: dict[int, str] = {}
         self.verified: set = set()         # flag indexes checked against the live map
         self._identity: tuple | None = None    # (database mtime, identity): re-read only when the database changes
-        self._wanted_key: tuple | None = None  # (identity, purchases mtime, rewards mtime)
+        self._wanted_key: tuple | None = None  # (identity, purchases, rewards and Battlepacks file times)
 
     # --- setup -------------------------------------------------------------------------------
     def attach(self) -> bool:
@@ -335,7 +341,8 @@ class Deliverer:
         db_m = self._mtime(db)
         if self._identity is None or self._identity[0] != db_m:
             self._identity = (db_m, bank.read_profile(db).identity)
-        key = (self._identity[1], self._mtime(bank.PURCHASES_FILE), self._mtime(REWARDS_FILE))
+        key = (self._identity[1], self._mtime(bank.PURCHASES_FILE), self._mtime(REWARDS_FILE),
+               self._mtime(battlepacks.STATE_FILE))
         if key != self._wanted_key:
             self.wanted, self._wanted_key = load_wanted(key[0]), key
         new = set(self.wanted) - self.verified

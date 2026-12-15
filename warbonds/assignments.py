@@ -219,6 +219,7 @@ class Tracker:
         self.mtime = None
         self.start: dict | None = None      # stats when the current round started (or tracking began)
         self.key: str | None = None         # the round those belong to
+        self.prev: dict | None = None       # stats at the save before this one
         self.was_running: bool | None = None
 
     def _mtime(self) -> float:
@@ -237,17 +238,23 @@ class Tracker:
                     identity, stats = self.a.read()
                     key = self.a.round_key()
                     self.a.load_state(identity, stats)
-                    if self.start is not None:
+                    if self.start is None:
+                        self.start, self.key = stats, key     # tracking starts here (mid-round: from now)
+                    elif key != self.key:
+                        # A new round: it started at the previous save (the end of the last round), so its first
+                        # save already holds some of its kills; they belong to this round, not the last one.
+                        self.start, self.key = self.prev, key
                         self.a.round_saved(self.start, stats, identity)
-                    if self.start is None or key != self.key:
-                        self.start, self.key = stats, key     # a new round starts from here
+                    else:
+                        self.a.round_saved(self.start, stats, identity)
+                    self.prev = stats
                     self.mtime = m
             elif self.was_running is not False:
                 # first check with no game (War Bonds opened before playing, or the game just closed)
                 if self.was_running:
                     time.sleep(SETTLE)
                 self.a.write()
-                self.start = None
+                self.start = self.prev = None
         except (OSError, sqlite3.Error, RuntimeError, LookupError) as e:
             if "locked" in str(e):
                 return                              # the game is writing; try again on the next check
